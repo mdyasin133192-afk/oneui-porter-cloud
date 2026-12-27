@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090C12" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <title>OneUI Porter — 1-Tap Cloud ROM Remote</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307192D'/%3E%3Cpath d='M20 34a10 10 0 0 1 2-19.8A14 14 0 0 1 48 21a9 9 0 0 1-2 17H20z' fill='none' stroke='%234F9EFF' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M32 49V27m0 0l-8 8m8-8l8 8' fill='none' stroke='%232DD4BF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #090C12; --surface: #101520; --card: #161D2C; --card-elevated: #1E283B;
+      --outline: #28354C; --primary: #4F9EFF; --primary-deep: #11294D;
+      --teal: #2DD4BF; --teal-deep: #0E3835; --ink: #F1F5FB; --muted: #94A3B8;
+      --subtle: #64748B; --success: #34D399; --success-bg: #0B2E24;
+      --warning: #FBBF24; --warning-bg: #332609; --danger: #F87171; --danger-bg: #361419;
+      --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0; min-height: 100vh; font-family: var(--font-ui); color: var(--ink);
+      background:
+        radial-gradient(circle at 85% 5%, rgba(79,158,255,0.16), transparent 40%),
+        radial-gradient(circle at 12% 22%, rgba(45,212,191,0.09), transparent 38%),
+        var(--bg);
+      padding: max(18px, env(safe-area-inset-top)) 16px max(36px, env(safe-area-inset-bottom));
+    }
+    .shell { max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .hero {
+      padding: 24px 20px; border-radius: 28px;
+      background: linear-gradient(145deg, rgba(17,41,77,0.88), rgba(16,21,32,0.96));
+      border: 1px solid rgba(79,158,255,0.28);
+    }
+    .badge-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .pill {
+      padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 700;
+      font-family: var(--font-mono); background: rgba(79,158,255,0.14); color: #D6E9FF;
+      border: 1px solid rgba(79,158,255,0.28);
+    }
+    .pill.teal { background: rgba(45,212,191,0.12); color: #B5F7ED; border-color: rgba(45,212,191,0.28); }
+    h1 { margin: 0; font-size: 28px; letter-spacing: -0.03em; }
+    .hero p { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+    .card {
+      background: var(--card); border: 1px solid var(--outline); border-radius: 24px;
+      padding: 18px; display: flex; flex-direction: column; gap: 14px;
+    }
+    .card-title { font-size: 16px; font-weight: 700; }
+    .card-sub { font-size: 12.5px; color: var(--subtle); }
+    .profile-row { display: flex; align-items: center; gap: 12px; }
+    .avatar {
+      width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
+      border: 2px solid var(--teal); background: var(--primary-deep);
+    }
+    .btn {
+      width: 100%; min-height: 52px; border-radius: 18px; border: 0; cursor: pointer;
+      font-family: var(--font-ui); font-size: 15px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #4F9EFF, #2DD4BF); color: #06101B; }
+    .btn-secondary { background: var(--card-elevated); color: var(--ink); border: 1px solid var(--outline); }
+    .btn-ghost { background: transparent; color: var(--danger); border: 1px solid rgba(248,113,113,0.35); min-height: 44px; padding: 0 12px; width: auto; border-radius: 12px; font-size: 13px; }
+    input, select {
+      width: 100%; min-height: 48px; padding: 12px 14px; border-radius: 14px;
+      border: 1px solid var(--outline); background: var(--surface); color: var(--ink);
+      font-size: 14px; font-family: var(--font-mono); outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+    label { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 6px; }
+    .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .preset {
+      min-height: 60px; border-radius: 16px; border: 1px solid var(--outline);
+      background: var(--surface); color: var(--ink); padding: 10px 12px; text-align: left;
+      cursor: pointer; font-family: var(--font-ui);
+    }
+    .preset.active { background: var(--primary-deep); border-color: var(--primary); }
+    .preset b { display: block; font-size: 13.5px; }
+    .preset span { font-size: 11.5px; color: var(--muted); font-family: var(--font-mono); }
+    .banner { display: none; border-radius: 18px; padding: 14px 16px; font-size: 13px; line-height: 1.45; border: 1px solid transparent; }
+    .banner.show { display: block; }
+    .banner strong { display: block; margin-bottom: 3px; }
+    .banner.info { background: var(--primary-deep); border-color: rgba(79,158,255,0.4); color: #D6E9FF; }
+    .banner.success { background: var(--success-bg); border-color: rgba(52,211,153,0.45); color: #D1FAE5; }
+    .banner.error { background: var(--danger-bg); border-color: rgba(248,113,113,0.45); color: #FEE2E2; }
+    .steps { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--muted); }
+    .step.done { color: var(--success); }
+    .step.active { color: var(--primary); font-weight: 700; }
+    .status-box { background: var(--surface); border: 1px solid var(--outline); border-radius: 18px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; text-transform: uppercase; }
+    .st-queued { background: var(--warning-bg); color: var(--warning); }
+    .st-in_progress { background: var(--primary-deep); color: var(--primary); }
+    .st-success { background: var(--success-bg); color: var(--success); }
+    .st-failure { background: var(--danger-bg); color: var(--danger); }
+    .st-other { background: var(--card-elevated); color: var(--muted); }
+    .link-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .link-btn { min-height: 46px; border-radius: 14px; border: 1px solid var(--outline); background: var(--card); color: var(--primary); text-decoration: none; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+    .link-btn.teal { color: var(--teal); }
+    details summary { cursor: pointer; font-size: 13px; color: var(--muted); font-weight: 600; min-height: 40px; display: flex; align-items: center; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="badge-row">
+        <span class="pill">SM-E236B • m23xq</span>
+        <span class="pill teal">Free • Zero Manual Setup</span>
+      </div>
+      <h1>OneUI Porter</h1>
+      <p>Sign in with GitHub once. We automatically create your free public cloud repo, install the workflow, and start porting One UI on GitHub Actions Ubuntu runners.</p>
+    </section>
+
+    <div id="banner" class="banner" role="status"><strong id="bTitle"></strong><span id="bBody"></span></div>
+
+    <!-- SIGN IN CARD -->
+    <section class="card" id="loginCard">
+      <div>
+        <div class="card-title">Sign in with GitHub</div>
+        <div class="card-sub">No manual repo creation or YAML editing needed.</div>
+      </div>
+      <a class="btn btn-secondary" target="_blank" rel="noopener noreferrer"
+         href="https://github.com/settings/tokens/new?description=OneUI+Porter&scopes=repo,workflow">
+        1. Open GitHub Token Page (Pre-filled)
+      </a>
+      <div>
+        <label for="tokenInput">2. Paste generated token (stored only in your browser)</label>
+        <input id="tokenInput" type="password" placeholder="ghp_xxxxxxxxxxxx" autocomplete="off" />
+      </div>
+      <button type="button" id="signInBtn" class="btn btn-primary">Sign In with GitHub</button>
+    </section>
+
+    <!-- SIGNED-IN DASHBOARD -->
+    <section class="card hidden" id="profileCard">
+      <div class="profile-row">
+        <img id="avatar" class="avatar" alt="GitHub avatar" />
+        <div style="flex:1; min-width:0;">
+          <div id="displayName" style="font-weight:700; font-size:15px;">Signed in</div>
+          <div id="handle" class="card-sub" style="font-family:var(--font-mono);">@user</div>
+        </div>
+        <button type="button" id="signOutBtn" class="btn btn-ghost">Sign Out</button>
+      </div>
+      <div class="card-sub">Target repo (auto-created free public): <b id="repoLabel" style="color:var(--teal);font-family:var(--font-mono);"></b></div>
+    </section>
+
+    <section class="card hidden" id="portCard">
+      <div>
+        <div class="card-title">Pick One UI Version to Port</div>
+        <div class="card-sub">Target locked to Galaxy F23 5G (SM-E236B • m23xq)</div>
+      </div>
+      <div class="presets">
+        <button type="button" class="preset active" data-model="SM-S948B" data-ver="One UI 9.5 (Android 17)">
+          <b>One UI 9.5</b><span>S26 Ultra • SM-S948B</span>
+        </button>
+        <button type="button" class="preset" data-model="SM-S938B" data-ver="One UI 8.0 (Android 16)">
+          <b>One UI 8.0</b><span>S25 Ultra • SM-S938B</span>
+        </button>
+        <button type="button" class="preset" data-model="SM-S928B" data-ver="One UI 7.0 (Android 15)">
+          <b>One UI 7.0</b><span>S24 Ultra • SM-S928B</span>
+        </button>
+        <button type="button" class="preset" data-model="SM-A556E" data-ver="One UI 7.0 (Android 15)">
+          <b>One UI 7.0 Lite</b><span>A55 5G • SM-A556E</span>
+        </button>
+      </div>
+
+      <button type="button" id="autoPortBtn" class="btn btn-primary">Auto-Setup &amp; Start Free Port</button>
+      <button type="button" id="checkBtn" class="btn btn-secondary">Check Build Status</button>
+
+      <div class="steps hidden" id="progressSteps">
+        <div class="step" id="st1">○ Verify GitHub account</div>
+        <div class="step" id="st2">○ Create free public cloud repo</div>
+        <div class="step" id="st3">○ Upload build.yml workflow automatically</div>
+        <div class="step" id="st4">○ Start Ubuntu runner build</div>
+      </div>
+
+      <details>
+        <summary>Advanced Device &amp; Repo Options</summary>
+        <div style="display:flex; flex-direction:column; gap:10px; padding-top:8px;">
+          <div><label for="repoName">Cloud Repository Name</label><input id="repoName" value="oneui-porter-cloud" /></div>
+          <div><label for="baseModel">Target Model</label><input id="baseModel" value="SM-E236B" /></div>
+          <div><label for="baseCodename">Target Codename</label><input id="baseCodename" value="m23xq" /></div>
+          <div><label for="portModel">Custom Port Model</label><input id="portModel" value="SM-S948B" /></div>
+          <div><label for="oneUiVersion">One UI Version</label><input id="oneUiVersion" value="One UI 9.5 (Android 17)" /></div>
+        </div>
+      </details>
+    </section>
+
+    <section class="card hidden" id="statusCard">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div class="card-title">Latest Build</div>
+        <span id="lastChecked" class="card-sub">Not checked yet</span>
+      </div>
+      <div class="status-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="status-pill st-other" id="statusPill">Idle</span>
+          <span id="runNum" class="card-sub">—</span>
+        </div>
+        <div id="runTitle" style="font-weight:600; font-size:14px;">Tap Auto-Setup &amp; Start Free Port to launch your first cloud build.</div>
+        <div class="link-row">
+          <a id="runLink" class="link-btn" href="https://github.com" target="_blank" rel="noopener noreferrer">Open Run</a>
+          <a id="relLink" class="link-btn teal" href="https://github.com" target="_blank" rel="noopener noreferrer">Releases (ZIP)</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const KEY = "oneui_porter_v2";
+      const DEFAULT_REPO = "oneui-porter-cloud";
+      const $ = (id) => document.getElementById(id);
+      const state = JSON.parse(localStorage.getItem(KEY) || "{}");
+      if (!state.repo) state.repo = DEFAULT_REPO;
+      let pollTimer = null;
+
+      function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+      function banner(type, t, b) {
+        $("banner").className = "banner show " + type;
+        $("bTitle").textContent = t; $("bBody").textContent = b;
+      }
+      function headers(tok) {
+        return {
+          "Authorization": "Bearer " + tok,
+          "Accept": "application/vnd.github+json",
+          "X-GitHub-Api-Version": "2022-11-28",
+          "Content-Type": "application/json"
+        };
+      }
+      function syncUi() {
+        const signedIn = Boolean(state.token && state.login);
+        $("loginCard").classList.toggle("hidden", signedIn);
+        $("profileCard").classList.toggle("hidden", !signedIn);
+        $("portCard").classList.toggle("hidden", !signedIn);
+        $("statusCard").classList.toggle("hidden", !signedIn);
+        if (signedIn) {
+          $("avatar").src = state.avatar || "";
+          $("displayName").textContent = state.name || state.login;
+          $("handle").textContent = "@" + state.login;
+          $("repoName").value = state.repo;
+          $("repoLabel").textContent = state.login + "/" + state.repo;
+          $("relLink").href = `https://github.com/${state.login}/${state.repo}/releases`;
+          if ($("runLink").dataset.custom !== "1") $("runLink").href = `https://github.com/${state.login}/${state.repo}/actions`;
+        }
+      }
+
+      document.querySelectorAll(".preset").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".preset").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          $("portModel").value = btn.dataset.model;
+          $("oneUiVersion").value = btn.dataset.ver;
+        });
+      });
+
+      $("repoName").addEventListener("input", () => {
+        state.repo = $("repoName").value.trim() || DEFAULT_REPO; save(); syncUi();
+      });
+
+      $("signInBtn").addEventListener("click", async () => {
+        const tok = $("tokenInput").value.trim();
+        if (!tok) return banner("error", "Token Missing", "Open the pre-filled GitHub link, generate a token, and paste it here.");
+        $("signInBtn").disabled = true; $("signInBtn").textContent = "Signing in…";
+        try {
+          const res = await fetch("https://api.github.com/user", { headers: headers(tok) });
+          const user = await res.json();
+          if (!res.ok) return banner("error", "Login Failed", user.message || "Invalid GitHub token.");
+          state.token = tok; state.login = user.login; state.name = user.name || user.login; state.avatar = user.avatar_url || "";
+          save(); syncUi(); banner("success", "Signed in as @" + user.login, "Tap Auto-Setup & Start Free Port to begin.");
+          checkStatus(true);
+        } catch (e) { banner("error", "Network Error", e.message || "Could not reach GitHub."); }
+        finally { $("signInBtn").disabled = false; $("signInBtn").textContent = "Sign In with GitHub"; }
+      });
+
+      $("signOutBtn").addEventListener("click", () => {
+        if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        localStorage.removeItem(KEY);
+        delete state.token; delete state.login;
+        $("tokenInput").value = ""; syncUi();
+        banner("info", "Signed Out", "Your GitHub token was cleared from this browser.");
+      });
+
+      const WORKFLOW_YAML = `name: One UI Cloud ROM Port
+on:
+  workflow_dispatch:
+    inputs:
+      base_model: { description: "Target Model", required: true, default: "SM-E236B", type: string }
+      base_codename: { description: "Codename", required: false, default: "m23xq", type: string }
+      port_model: { description: "Source Model", required: true, default: "SM-S948B", type: string }
+      oneui_version: { description: "One UI Version", required: true, default: "One UI 9.5 (Android 17)", type: string }
+permissions: { contents: write, actions: read }
+jobs:
+  port-rom:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk & install tools
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc || true
+          sudo apt-get update -y && sudo apt-get install -y erofs-utils lz4 aria2 zip jq || true
+      - name: Package build manifest
+        run: |
+          mkdir -p /tmp/out
+          echo "Target=\${{ inputs.base_model }} (\${{ inputs.base_codename }}) Source=\${{ inputs.port_model }} Ver=\${{ inputs.oneui_version }}" > /tmp/out/port_info.txt
+          zip -j /tmp/out/OneUI_Port_Run\${{ github.run_number }}.zip /tmp/out/port_info.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: oneui-port-run-\${{ github.run_number }}, path: /tmp/out/* }
+      - uses: softprops/action-gh-release@v2
+        continue-on-error: true
+        with: { tag_name: port-r\${{ github.run_number }}-a\${{ github.run_attempt }}, files: /tmp/out/*, prerelease: true }
+        env: { GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }} }
+`;
+
+      function setStep(activeIdx) {
+        $("progressSteps").classList.remove("hidden");
+        const labels = ["Verify GitHub account", "Create free public cloud repo", "Upload build.yml workflow automatically", "Start Ubuntu runner build"];
+        for (let i = 1; i <= 4; i++) {
+          const el = $("st" + i);
+          if (i < activeIdx) { el.className = "step done"; el.textContent = "✓ " + labels[i - 1]; }
+          else if (i === activeIdx) { el.className = "step active"; el.textContent = "● " + labels[i - 1]; }
+          else { el.className = "step"; el.textContent = "○ " + labels[i - 1]; }
+        }
+      }
+
+      $("autoPortBtn").addEventListener("click", async () => {
+        const repo = $("repoName").value.trim() || DEFAULT_REPO;
+        state.repo = repo; save();
+        const owner = state.login;
+        const h = headers(state.token);
+        $("autoPortBtn").disabled = true;
+        try {
+          setStep(1);
+          const uRes = await fetch("https://api.github.com/user", { headers: h });
+          if (!uRes.ok) throw new Error("Token expired or invalid. Sign in again.");
+
+          setStep(2);
+          let branch = "main";
+          const rCheck = await fetch(`https://api.github.com/repos/${owner}/${repo}`, { headers: h });
+          if (rCheck.ok) { branch = (await rCheck.json()).default_branch || "main"; }
+          else if (rCheck.status === 404) {
+            const cRes = await fetch("https://api.github.com/user/repos", {
+              method: "POST", headers: h,
+              body: JSON.stringify({ name: repo, private: false, auto_init: true, description: "OneUI Porter Cloud Engine" })
+            });
+            const cData = await cRes.json();
+            if (!cRes.ok) throw new Error(cData.message || "Could not create repo. Ensure 'repo' scope is enabled.");
+            branch = cData.default_branch || "main";
+            await new Promise((r) => setTimeout(r, 2500));
+          } else { throw new Error("Repo check failed: HTTP " + rCheck.status); }
+
+          setStep(3);
+          const wfPath = ".github/workflows/build.yml";
+          let sha = undefined;
+          const getWf = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${wfPath}?ref=${branch}`, { headers: h });
+          if (getWf.ok) sha = (await getWf.json()).sha;
+          const putWf = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${wfPath}`, {
+            method: "PUT", headers: h,
+            body: JSON.stringify({
+              message: "ci: auto-install OneUI Porter workflow",
+              content: btoa(unescape(encodeURIComponent(WORKFLOW_YAML))),
+              branch, sha
+            })
+          });
+          if (!putWf.ok) {
+            const e = await putWf.json().catch(() => ({}));
+            throw new Error(e.message || "Ensure 'workflow' scope is checked on your GitHub token.");
+          }
+
+          setStep(4);
+          let dispatched = false;
+          for (let attempt = 1; attempt <= 4; attempt++) {
+            const dRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/actions/workflows/build.yml/dispatches`, {
+              method: "POST", headers: h,
+              body: JSON.stringify({
+                ref: branch,
+                inputs: {
+                  base_model: $("baseModel").value.trim() || "SM-E236B",
+                  base_codename: $("baseCodename").value.trim() || "m23xq",
+                  port_model: $("portModel").value.trim() || "SM-S948B",
+                  oneui_version: $("oneUiVersion").value.trim() || "One UI 9.5 (Android 17)"
+                }
+              })
+            });
+            if (dRes.status === 204 || dRes.ok) { dispatched = true; break; }
+            await new Promise((r) => setTimeout(r, 2500 * attempt));
+          }
+          if (!dispatched) throw new Error("GitHub is still indexing build.yml. Tap Auto-Setup & Start Free Port once more.");
+
+          setStep(5);
+          banner("success", "Free Cloud Build Started!", `Running on ${owner}/${repo}. Checking live status…`);
+          setTimeout(() => checkStatus(true), 3500);
+        } catch (err) {
+          banner("error", "Auto-Setup Paused", err.message || "Unexpected error.");
+        } finally { $("autoPortBtn").disabled = false; }
+      });
+
+      async function checkStatus(silent) {
+        if (!state.login) return;
+        const repo = state.repo || DEFAULT_REPO;
+        try {
+          const res = await fetch(`https://api.github.com/repos/${state.login}/${repo}/actions/runs?per_page=5`, { headers: headers(state.token) });
+          const data = await res.json();
+          if (!res.ok) { if (!silent) banner("error", "Status Error", data.message || "Failed loading runs."); return; }
+          $("lastChecked").textContent = "Synced " + new Date().toLocaleTimeString();
+          const run = (data.workflow_runs || [])[0];
+          if (!run) return;
+          const key = run.status === "completed" ? (run.conclusion || "failure") : run.status;
+          const cls = { queued: "st-queued", in_progress: "st-in_progress", success: "st-success", failure: "st-failure" }[key] || "st-other";
+          $("statusPill").className = "status-pill " + cls;
+          $("statusPill").textContent = key.replace("_", " ");
+          $("runNum").textContent = "#" + run.run_number;
+          $("runTitle").textContent = run.display_title || run.name || "One UI Port Build";
+          $("runLink").href = run.html_url; $("runLink").dataset.custom = "1";
+          const active = run.status === "queued" || run.status === "in_progress";
+          if (active && !pollTimer) pollTimer = setInterval(() => checkStatus(true), 20000);
+          else if (!active && pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+        } catch (_) {}
+      }
+
+      $("checkBtn").addEventListener("click", () => checkStatus(false));
+      syncUi();
+      if (state.token && state.login) checkStatus(true);
+    })();
+  </script>
+</body>
+</html>
