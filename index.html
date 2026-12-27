@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#090C12" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>OneUI Porter — 1-Tap Cloud ROM Remote</title>
+  <title>OneUI Porter — Real Cloud ROM Builder</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2307192D'/%3E%3Cpath d='M20 34a10 10 0 0 1 2-19.8A14 14 0 0 1 48 21a9 9 0 0 1-2 17H20z' fill='none' stroke='%234F9EFF' stroke-width='4' stroke-linejoin='round'/%3E%3Cpath d='M32 49V27m0 0l-8 8m8-8l8 8' fill='none' stroke='%232DD4BF' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <style>
     :root {
       --bg: #090C12; --surface: #101520; --card: #161D2C; --card-elevated: #1E283B;
       --outline: #28354C; --primary: #4F9EFF; --primary-deep: #11294D;
-      --teal: #2DD4BF; --teal-deep: #0E3835; --ink: #F1F5FB; --muted: #94A3B8;
-      --subtle: #64748B; --success: #34D399; --success-bg: #0B2E24;
-      --warning: #FBBF24; --warning-bg: #332609; --danger: #F87171; --danger-bg: #361419;
+      --teal: #2DD4BF; --ink: #F1F5FB; --muted: #94A3B8; --subtle: #64748B;
+      --success: #34D399; --success-bg: #0B2E24; --warning: #FBBF24; --warning-bg: #332609;
+      --danger: #F87171; --danger-bg: #361419;
       --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
@@ -40,18 +40,16 @@
     }
     .pill.teal { background: rgba(45,212,191,0.12); color: #B5F7ED; border-color: rgba(45,212,191,0.28); }
     h1 { margin: 0; font-size: 28px; letter-spacing: -0.03em; }
-    .hero p { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+    .hero p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--muted); }
     .card {
       background: var(--card); border: 1px solid var(--outline); border-radius: 24px;
       padding: 18px; display: flex; flex-direction: column; gap: 14px;
     }
     .card-title { font-size: 16px; font-weight: 700; }
-    .card-sub { font-size: 12.5px; color: var(--subtle); }
+    .card-sub { font-size: 12px; color: var(--subtle); line-height: 1.45; }
     .profile-row { display: flex; align-items: center; gap: 12px; }
-    .avatar {
-      width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
-      border: 2px solid var(--teal); background: var(--primary-deep);
-    }
+    .avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 2px solid var(--teal); background: var(--primary-deep); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .btn {
       width: 100%; min-height: 52px; border-radius: 18px; border: 0; cursor: pointer;
       font-family: var(--font-ui); font-size: 15px; font-weight: 700;
@@ -62,28 +60,28 @@
     .btn-primary { background: linear-gradient(135deg, #4F9EFF, #2DD4BF); color: #06101B; }
     .btn-secondary { background: var(--card-elevated); color: var(--ink); border: 1px solid var(--outline); }
     .btn-ghost { background: transparent; color: var(--danger); border: 1px solid rgba(248,113,113,0.35); min-height: 44px; padding: 0 12px; width: auto; border-radius: 12px; font-size: 13px; }
-    input, select {
+    input {
       width: 100%; min-height: 48px; padding: 12px 14px; border-radius: 14px;
       border: 1px solid var(--outline); background: var(--surface); color: var(--ink);
-      font-size: 14px; font-family: var(--font-mono); outline: none;
+      font-size: 13.5px; font-family: var(--font-mono); outline: none;
     }
-    input:focus, select:focus { border-color: var(--primary); }
-    label { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 6px; }
+    input:focus { border-color: var(--primary); }
+    label { font-size: 12px; font-weight: 600; color: var(--muted); display: block; margin-bottom: 5px; }
     .presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .preset {
-      min-height: 60px; border-radius: 16px; border: 1px solid var(--outline);
-      background: var(--surface); color: var(--ink); padding: 10px 12px; text-align: left;
-      cursor: pointer; font-family: var(--font-ui);
+      min-height: 62px; border-radius: 16px; border: 1px solid var(--outline);
+      background: var(--surface); color: var(--ink); padding: 10px 12px; text-align: left; cursor: pointer;
     }
     .preset.active { background: var(--primary-deep); border-color: var(--primary); }
     .preset b { display: block; font-size: 13.5px; }
-    .preset span { font-size: 11.5px; color: var(--muted); font-family: var(--font-mono); }
+    .preset span { font-size: 11px; color: var(--muted); font-family: var(--font-mono); }
     .banner { display: none; border-radius: 18px; padding: 14px 16px; font-size: 13px; line-height: 1.45; border: 1px solid transparent; }
     .banner.show { display: block; }
     .banner strong { display: block; margin-bottom: 3px; }
     .banner.info { background: var(--primary-deep); border-color: rgba(79,158,255,0.4); color: #D6E9FF; }
     .banner.success { background: var(--success-bg); border-color: rgba(52,211,153,0.45); color: #D1FAE5; }
     .banner.error { background: var(--danger-bg); border-color: rgba(248,113,113,0.45); color: #FEE2E2; }
+    .note { background: var(--warning-bg); border: 1px solid rgba(251,191,36,0.35); color: #FEF3C7; border-radius: 14px; padding: 12px 14px; font-size: 12px; line-height: 1.45; }
     .steps { display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: var(--muted); }
     .step.done { color: var(--success); }
     .step.active { color: var(--primary); font-weight: 700; }
@@ -106,32 +104,30 @@
     <section class="hero">
       <div class="badge-row">
         <span class="pill">SM-E236B • m23xq</span>
-        <span class="pill teal">Free • Zero Manual Setup</span>
+        <span class="pill teal">REAL 5–7 GB Firmware Pipeline</span>
       </div>
       <h1>OneUI Porter</h1>
-      <p>Sign in with GitHub once. We automatically create your free public cloud repo, install the workflow, and start porting One UI on GitHub Actions Ubuntu runners.</p>
+      <p>Downloads official Samsung firmware via Samloader (or direct URL), unpacks dynamic partitions with <b>lpunpack</b>, combines Base vendor + Port OS via <b>lpmake</b>, and splits the real 5–7 GB ROM into 1.8 GB GitHub Release volumes.</p>
     </section>
 
     <div id="banner" class="banner" role="status"><strong id="bTitle"></strong><span id="bBody"></span></div>
 
-    <!-- SIGN IN CARD -->
     <section class="card" id="loginCard">
       <div>
         <div class="card-title">Sign in with GitHub</div>
-        <div class="card-sub">No manual repo creation or YAML editing needed.</div>
+        <div class="card-sub">Required scopes (repo &amp; workflow) are pre-selected automatically.</div>
       </div>
       <a class="btn btn-secondary" target="_blank" rel="noopener noreferrer"
          href="https://github.com/settings/tokens/new?description=OneUI+Porter&scopes=repo,workflow">
-        1. Open GitHub Token Page (Pre-filled)
+        1. Open GitHub Token Page
       </a>
       <div>
-        <label for="tokenInput">2. Paste generated token (stored only in your browser)</label>
+        <label for="tokenInput">2. Paste generated token (saved in localStorage only)</label>
         <input id="tokenInput" type="password" placeholder="ghp_xxxxxxxxxxxx" autocomplete="off" />
       </div>
       <button type="button" id="signInBtn" class="btn btn-primary">Sign In with GitHub</button>
     </section>
 
-    <!-- SIGNED-IN DASHBOARD -->
     <section class="card hidden" id="profileCard">
       <div class="profile-row">
         <img id="avatar" class="avatar" alt="GitHub avatar" />
@@ -141,47 +137,59 @@
         </div>
         <button type="button" id="signOutBtn" class="btn btn-ghost">Sign Out</button>
       </div>
-      <div class="card-sub">Target repo (auto-created free public): <b id="repoLabel" style="color:var(--teal);font-family:var(--font-mono);"></b></div>
+      <div class="card-sub">Cloud repo: <b id="repoLabel" style="color:var(--teal);font-family:var(--font-mono);"></b></div>
     </section>
 
     <section class="card hidden" id="portCard">
       <div>
         <div class="card-title">Pick One UI Version to Port</div>
-        <div class="card-sub">Target locked to Galaxy F23 5G (SM-E236B • m23xq)</div>
+        <div class="card-sub">No link needed — automatically fetches official Samsung firmware via Samloader.</div>
       </div>
       <div class="presets">
-        <button type="button" class="preset active" data-model="SM-S948B" data-ver="One UI 9.5 (Android 17)">
+        <button type="button" class="preset active" data-model="SM-S948B" data-csc="INS" data-ver="One UI 9.5 (Android 17)">
           <b>One UI 9.5</b><span>S26 Ultra • SM-S948B</span>
         </button>
-        <button type="button" class="preset" data-model="SM-S938B" data-ver="One UI 8.0 (Android 16)">
-          <b>One UI 8.0</b><span>S25 Ultra • SM-S938B</span>
+        <button type="button" class="preset" data-model="SM-S948B" data-csc="INS" data-ver="One UI 9.0 (Android 17)">
+          <b>One UI 9.0</b><span>S26 Ultra • SM-S948B</span>
         </button>
-        <button type="button" class="preset" data-model="SM-S928B" data-ver="One UI 7.0 (Android 15)">
-          <b>One UI 7.0</b><span>S24 Ultra • SM-S928B</span>
+        <button type="button" class="preset" data-model="SM-S938B" data-csc="INS" data-ver="One UI 8.5 (Android 16)">
+          <b>One UI 8.5</b><span>S25 Ultra • SM-S938B</span>
         </button>
-        <button type="button" class="preset" data-model="SM-A556E" data-ver="One UI 7.0 (Android 15)">
-          <b>One UI 7.0 Lite</b><span>A55 5G • SM-A556E</span>
+        <button type="button" class="preset" data-model="SM-S928B" data-csc="INS" data-ver="One UI 8.0 (Android 16)">
+          <b>One UI 8.0</b><span>S24 Ultra • SM-S928B</span>
         </button>
       </div>
 
-      <button type="button" id="autoPortBtn" class="btn btn-primary">Auto-Setup &amp; Start Free Port</button>
+      <div class="note">
+        <b>Automatic cloud port:</b> No firmware link required — Samloader auto-tries CSCs (<b>INS, EUX, XID, BTU, OXM</b>), repacks <b>super.img</b> via <b>lpunpack/lpmake</b>, and splits the 5–7 GB ROM into <b>1.8 GB GitHub Release parts</b> (<code>.zip.001</code>, <code>.zip.002</code>…).
+      </div>
+
+      <button type="button" id="autoPortBtn" class="btn btn-primary">Auto-Setup &amp; Start Real Port</button>
       <button type="button" id="checkBtn" class="btn btn-secondary">Check Build Status</button>
 
       <div class="steps hidden" id="progressSteps">
         <div class="step" id="st1">○ Verify GitHub account</div>
-        <div class="step" id="st2">○ Create free public cloud repo</div>
-        <div class="step" id="st3">○ Upload build.yml workflow automatically</div>
-        <div class="step" id="st4">○ Start Ubuntu runner build</div>
+        <div class="step" id="st2">○ Create/verify free public cloud repo</div>
+        <div class="step" id="st3">○ Upload full real build.yml workflow</div>
+        <div class="step" id="st4">○ Start real Ubuntu firmware build</div>
       </div>
 
       <details>
-        <summary>Advanced Device &amp; Repo Options</summary>
+        <summary>Firmware CSC &amp; Direct URL Options (Optional)</summary>
         <div style="display:flex; flex-direction:column; gap:10px; padding-top:8px;">
+          <div class="grid-2">
+            <div><label for="baseModel">Base Model</label><input id="baseModel" value="SM-E236B" /></div>
+            <div><label for="baseCsc">Base CSC</label><input id="baseCsc" value="INS" /></div>
+          </div>
+          <div class="grid-2">
+            <div><label for="portModel">Port Model</label><input id="portModel" value="SM-S948B" /></div>
+            <div><label for="portCsc">Port CSC</label><input id="portCsc" value="INS" /></div>
+          </div>
+          <div><label for="baseCodename">Base Codename</label><input id="baseCodename" value="m23xq" /></div>
+          <div><label for="oneUiVersion">Label / One UI Version</label><input id="oneUiVersion" value="One UI 9.5 (Android 17)" /></div>
+          <div><label for="baseFwUrl">Base Direct ZIP URL (optional)</label><input id="baseFwUrl" placeholder="Leave empty for auto Samloader" /></div>
+          <div><label for="portFwUrl">Port Direct ZIP URL (optional)</label><input id="portFwUrl" placeholder="Leave empty for auto Samloader" /></div>
           <div><label for="repoName">Cloud Repository Name</label><input id="repoName" value="oneui-porter-cloud" /></div>
-          <div><label for="baseModel">Target Model</label><input id="baseModel" value="SM-E236B" /></div>
-          <div><label for="baseCodename">Target Codename</label><input id="baseCodename" value="m23xq" /></div>
-          <div><label for="portModel">Custom Port Model</label><input id="portModel" value="SM-S948B" /></div>
-          <div><label for="oneUiVersion">One UI Version</label><input id="oneUiVersion" value="One UI 9.5 (Android 17)" /></div>
         </div>
       </details>
     </section>
@@ -196,10 +204,10 @@
           <span class="status-pill st-other" id="statusPill">Idle</span>
           <span id="runNum" class="card-sub">—</span>
         </div>
-        <div id="runTitle" style="font-weight:600; font-size:14px;">Tap Auto-Setup &amp; Start Free Port to launch your first cloud build.</div>
+        <div id="runTitle" style="font-weight:600; font-size:14px;">Tap Auto-Setup &amp; Start Real Port to launch your build.</div>
         <div class="link-row">
           <a id="runLink" class="link-btn" href="https://github.com" target="_blank" rel="noopener noreferrer">Open Run</a>
-          <a id="relLink" class="link-btn teal" href="https://github.com" target="_blank" rel="noopener noreferrer">Releases (ZIP)</a>
+          <a id="relLink" class="link-btn teal" href="https://github.com" target="_blank" rel="noopener noreferrer">Releases (5–7 GB)</a>
         </div>
       </div>
     </section>
@@ -207,8 +215,9 @@
 
   <script>
     (function () {
-      const KEY = "oneui_porter_v2";
+      const KEY = "oneui_porter_v3";
       const DEFAULT_REPO = "oneui-porter-cloud";
+      const WORKFLOW_B64 = "bmFtZTogT25lIFVJIFJlYWwgQ2xvdWQgUk9NIFBvcnQKCm9uOgogIHdvcmtmbG93X2Rpc3BhdGNoOgogICAgaW5wdXRzOgogICAgICBiYXNlX21vZGVsOgogICAgICAgIGRlc2NyaXB0aW9uOiAiVGFyZ2V0IC8gQmFzZSBEZXZpY2UgTW9kZWwgKGUuZy4sIFNNLUUyMzZCKSIKICAgICAgICByZXF1aXJlZDogdHJ1ZQogICAgICAgIGRlZmF1bHQ6ICJTTS1FMjM2QiIKICAgICAgICB0eXBlOiBzdHJpbmcKICAgICAgYmFzZV9jc2M6CiAgICAgICAgZGVzY3JpcHRpb246ICJCYXNlIERldmljZSBDU0MgUmVnaW9uIChlLmcuLCBJTlMsIEVVWCwgWElEKSIKICAgICAgICByZXF1aXJlZDogZmFsc2UKICAgICAgICBkZWZhdWx0OiAiSU5TIgogICAgICAgIHR5cGU6IHN0cmluZwogICAgICBiYXNlX2NvZGVuYW1lOgogICAgICAgIGRlc2NyaXB0aW9uOiAiVGFyZ2V0IERldmljZSBDb2RlbmFtZSAoZS5nLiwgbTIzeHEpIgogICAgICAgIHJlcXVpcmVkOiBmYWxzZQogICAgICAgIGRlZmF1bHQ6ICJtMjN4cSIKICAgICAgICB0eXBlOiBzdHJpbmcKICAgICAgcG9ydF9tb2RlbDoKICAgICAgICBkZXNjcmlwdGlvbjogIlBvcnQgLyBTb3VyY2UgRGV2aWNlIE1vZGVsIChlLmcuLCBTTS1TOTQ4QiwgU00tUzkzOEIsIFNNLVM5MjhCKSIKICAgICAgICByZXF1aXJlZDogdHJ1ZQogICAgICAgIGRlZmF1bHQ6ICJTTS1TOTQ4QiIKICAgICAgICB0eXBlOiBzdHJpbmcKICAgICAgcG9ydF9jc2M6CiAgICAgICAgZGVzY3JpcHRpb246ICJQb3J0IERldmljZSBDU0MgUmVnaW9uIChhdXRvLXRyaWVzIElOUywgRVVYLCBYSUQsIEJUVSwgT1hNKSIKICAgICAgICByZXF1aXJlZDogZmFsc2UKICAgICAgICBkZWZhdWx0OiAiSU5TIgogICAgICAgIHR5cGU6IHN0cmluZwogICAgICBvbmV1aV92ZXJzaW9uOgogICAgICAgIGRlc2NyaXB0aW9uOiAiVGFyZ2V0IExhYmVsIC8gT25lIFVJIFZlcnNpb24iCiAgICAgICAgcmVxdWlyZWQ6IGZhbHNlCiAgICAgICAgZGVmYXVsdDogIk9uZSBVSSA5LjUgKEFuZHJvaWQgMTcpIgogICAgICAgIHR5cGU6IHN0cmluZwogICAgICBiYXNlX2Z3X3VybDoKICAgICAgICBkZXNjcmlwdGlvbjogIk9wdGlvbmFsIGRpcmVjdCBkb3dubG9hZCBVUkwgZm9yIEJhc2UgZmlybXdhcmUgWklQIgogICAgICAgIHJlcXVpcmVkOiBmYWxzZQogICAgICAgIGRlZmF1bHQ6ICIiCiAgICAgICAgdHlwZTogc3RyaW5nCiAgICAgIHBvcnRfZndfdXJsOgogICAgICAgIGRlc2NyaXB0aW9uOiAiT3B0aW9uYWwgZGlyZWN0IGRvd25sb2FkIFVSTCBmb3IgUG9ydCBmaXJtd2FyZSBaSVAiCiAgICAgICAgcmVxdWlyZWQ6IGZhbHNlCiAgICAgICAgZGVmYXVsdDogIiIKICAgICAgICB0eXBlOiBzdHJpbmcKCnBlcm1pc3Npb25zOgogIGNvbnRlbnRzOiB3cml0ZQogIGFjdGlvbnM6IHJlYWQKCmNvbmN1cnJlbmN5OgogIGdyb3VwOiBvbmV1aS1yZWFsLXBvcnQtJHt7IGdpdGh1Yi5ldmVudC5pbnB1dHMuYmFzZV9tb2RlbCB9fQogIGNhbmNlbC1pbi1wcm9ncmVzczogZmFsc2UKCmpvYnM6CiAgcG9ydC1yb206CiAgICBuYW1lOiBQb3J0ICR7eyBnaXRodWIuZXZlbnQuaW5wdXRzLnBvcnRfbW9kZWwgfX0gLT4gJHt7IGdpdGh1Yi5ldmVudC5pbnB1dHMuYmFzZV9tb2RlbCB9fQogICAgcnVucy1vbjogdWJ1bnR1LTI0LjA0CiAgICB0aW1lb3V0LW1pbnV0ZXM6IDMwMAoKICAgIGVudjoKICAgICAgQkFTRV9NT0RFTDogJHt7IGdpdGh1Yi5ldmVudC5pbnB1dHMuYmFzZV9tb2RlbCB9fQogICAgICBCQVNFX0NTQzogJHt7IGdpdGh1Yi5ldmVudC5pbnB1dHMuYmFzZV9jc2MgfHwgJ0lOUycgfX0KICAgICAgQkFTRV9DT0RFTkFNRTogJHt7IGdpdGh1Yi5ldmVudC5pbnB1dHMuYmFzZV9jb2RlbmFtZSB8fCAnbTIzeHEnIH19CiAgICAgIFBPUlRfTU9ERUw6ICR7eyBnaXRodWIuZXZlbnQuaW5wdXRzLnBvcnRfbW9kZWwgfX0KICAgICAgUE9SVF9DU0M6ICR7eyBnaXRodWIuZXZlbnQuaW5wdXRzLnBvcnRfY3NjIHx8ICdJTlMnIH19CiAgICAgIE9ORVVJX1ZFUlNJT046ICR7eyBnaXRodWIuZXZlbnQuaW5wdXRzLm9uZXVpX3ZlcnNpb24gfHwgJ09uZSBVSScgfX0KICAgICAgQkFTRV9GV19VUkw6ICR7eyBnaXRodWIuZXZlbnQuaW5wdXRzLmJhc2VfZndfdXJsIHx8ICcnIH19CiAgICAgIFBPUlRfRldfVVJMOiAke3sgZ2l0aHViLmV2ZW50LmlucHV0cy5wb3J0X2Z3X3VybCB8fCAnJyB9fQogICAgICBXT1JLX0RJUjogL3RtcC9vbmV1aV93b3JrCiAgICAgIFRPT0xTX0RJUjogL3RtcC9vbmV1aV90b29scwogICAgICBPVVRfRElSOiAvdG1wL29uZXVpX291dAoKICAgIHN0ZXBzOgogICAgICAtIG5hbWU6IENoZWNrb3V0IHJlcG9zaXRvcnkKICAgICAgICB1c2VzOiBhY3Rpb25zL2NoZWNrb3V0QHY0CgogICAgICAtIG5hbWU6IE1heGltaXplIGZyZWUgcnVubmVyIGRpc2sgc3BhY2UgKGpsdW1icm9zbykKICAgICAgICB1c2VzOiBqbHVtYnJvc28vZnJlZS1kaXNrLXNwYWNlQG1haW4KICAgICAgICB3aXRoOgogICAgICAgICAgdG9vbC1jYWNoZTogdHJ1ZQogICAgICAgICAgYW5kcm9pZDogdHJ1ZQogICAgICAgICAgZG90bmV0OiB0cnVlCiAgICAgICAgICBoYXNrZWxsOiB0cnVlCiAgICAgICAgICBsYXJnZS1wYWNrYWdlczogdHJ1ZQogICAgICAgICAgZG9ja2VyLWltYWdlczogdHJ1ZQogICAgICAgICAgc3dhcC1zdG9yYWdlOiB0cnVlCgogICAgICAtIG5hbWU6IEV4dHJhIGRpc2sgY2xlYW51cCAmIHByaW50IGF2YWlsYWJsZSBzcGFjZQogICAgICAgIHJ1bjogfAogICAgICAgICAgc3VkbyBybSAtcmYgL3Vzci9zaGFyZS9kb3RuZXQgL3Vzci9sb2NhbC9saWIvYW5kcm9pZCAvb3B0L2doYyAvb3B0L2hvc3RlZHRvb2xjYWNoZSAvdXNyL3NoYXJlL3N3aWZ0IHx8IHRydWUKICAgICAgICAgIHN1ZG8gYXB0LWdldCBjbGVhbiB8fCB0cnVlCiAgICAgICAgICBta2RpciAtcCAiJHtXT1JLX0RJUn0vYmFzZSIgIiR7V09SS19ESVJ9L3BvcnQiICIke1dPUktfRElSfS9zdGFnZS9pbWFnZXMiICIke1RPT0xTX0RJUn0iICIke09VVF9ESVJ9IgogICAgICAgICAgZWNobyAiQXZhaWxhYmxlIGRpc2sgc3BhY2U6IgogICAgICAgICAgZGYgLWggLwogICAgICAgICAgQVZBSUxfR0I9JChkZiAtQkcgLyB8IGF3ayAnTlI9PTJ7Z3N1YigiRyIsIiIsJDQpOyBwcmludCAkNH0nKQogICAgICAgICAgZWNobyAiRnJlZSBHQiBvbiAvOiAke0FWQUlMX0dCfSBHQiIKICAgICAgICAgIGlmIFsgIiR7QVZBSUxfR0I6LTB9IiAtbHQgMjUgXTsgdGhlbgogICAgICAgICAgICBlY2hvICI6OmVycm9yOjpJbnN1ZmZpY2llbnQgZGlzayBzcGFjZSAoJHtBVkFJTF9HQn0gR0IgZnJlZSkuIFJlYWwgU2Ftc3VuZyBmaXJtd2FyZSBwb3J0aW5nIG5lZWRzIGF0IGxlYXN0IDI1IEdCIGZyZWUuIgogICAgICAgICAgICBleGl0IDEKICAgICAgICAgIGZpCgogICAgICAtIG5hbWU6IEluc3RhbGwgcmVhbCBST00gcG9ydGluZyAmIGV4dHJhY3Rpb24gdG9vbHMKICAgICAgICBydW46IHwKICAgICAgICAgIHN1ZG8gYXB0LWdldCB1cGRhdGUgLXkKICAgICAgICAgIHN1ZG8gYXB0LWdldCBpbnN0YWxsIC15IC0tbm8taW5zdGFsbC1yZWNvbW1lbmRzIFwKICAgICAgICAgICAgYXJpYTIgXAogICAgICAgICAgICBjdXJsIFwKICAgICAgICAgICAgdW56aXAgXAogICAgICAgICAgICB6aXAgXAogICAgICAgICAgICBwN3ppcC1mdWxsIFwKICAgICAgICAgICAgbHo0IFwKICAgICAgICAgICAgenN0ZCBcCiAgICAgICAgICAgIGpxIFwKICAgICAgICAgICAgcHl0aG9uMyBcCiAgICAgICAgICAgIHB5dGhvbjMtcGlwIFwKICAgICAgICAgICAgcHl0aG9uMy12ZW52IFwKICAgICAgICAgICAgZ2l0IFwKICAgICAgICAgICAgZXJvZnMtdXRpbHMgXAogICAgICAgICAgICBhbmRyb2lkLXNkay1saWJzcGFyc2UtdXRpbHMgXAogICAgICAgICAgICBlMmZzcHJvZ3MgXAogICAgICAgICAgICByc3luYyBcCiAgICAgICAgICAgIGF0dHIgXAogICAgICAgICAgICBjcGlvIFwKICAgICAgICAgICAgYmMgXAogICAgICAgICAgICBmaWxlCgogICAgICAgICAgZWNobyAiPj4+IEluc3RhbGxpbmcgc2FtbG9hZGVyIChvZmZpY2lhbCBTYW1zdW5nIEZVUyBkb3dubG9hZGVyKS4uLiIKICAgICAgICAgIHB5dGhvbjMgLW0gcGlwIGluc3RhbGwgLS1icmVhay1zeXN0ZW0tcGFja2FnZXMgLS11cGdyYWRlIFwKICAgICAgICAgICAgcHljcnlwdG9kb21leCByZXF1ZXN0cyB0cWRtIFwKICAgICAgICAgICAgImdpdCtodHRwczovL2dpdGh1Yi5jb20vc2FtbG9hZGVyL3NhbWxvYWRlci5naXQiIFwKICAgICAgICAgICAgfHwgcHl0aG9uMyAtbSBwaXAgaW5zdGFsbCAtLWJyZWFrLXN5c3RlbS1wYWNrYWdlcyAtLXVwZ3JhZGUgXAogICAgICAgICAgICAgICAiZ2l0K2h0dHBzOi8vZ2l0aHViLmNvbS9NYXRyaXhFZGl0b3Ivc2FtbG9hZGVyMy5naXQiCgogICAgICAgICAgZWNobyAiPj4+IEZldGNoaW5nIHByZWJ1aWx0IExpbnV4IHg4Nl82NCBscHVucGFjayAvIGxwbWFrZSAvIHNpbWcyaW1nLi4uIgogICAgICAgICAgZ2l0IGNsb25lIC0tZGVwdGggMSBodHRwczovL2dpdGh1Yi5jb20vUnByb3AvYW9zcDE1X3BhcnRpdGlvbl90b29scy5naXQgIiR7VE9PTFNfRElSfS9hb3NwX3Rvb2xzIgogICAgICAgICAgc3VkbyBmaW5kICIke1RPT0xTX0RJUn0vYW9zcF90b29scyIgLXR5cGUgZiBcKCAtbmFtZSAibHB1bnBhY2siIC1vIC1uYW1lICJscG1ha2UiIC1vIC1uYW1lICJzaW1nMmltZyIgLW8gLW5hbWUgImxwZHVtcCIgXCkgLWV4ZWMgaW5zdGFsbCAtbSAwNzU1IHt9IC91c3IvbG9jYWwvYmluLyBcOwoKICAgICAgICAgIGZvciBiaW4gaW4gbHB1bnBhY2sgbHBtYWtlIHNpbWcyaW1nIGx6NCBhcmlhMmMgN3o7IGRvCiAgICAgICAgICAgIGlmIGNvbW1hbmQgLXYgIiRiaW4iID4vZGV2L251bGwgMj4mMTsgdGhlbgogICAgICAgICAgICAgIGVjaG8gIk9LOiAkKGNvbW1hbmQgLXYgIiRiaW4iKSIKICAgICAgICAgICAgZWxzZQogICAgICAgICAgICAgIGVjaG8gIjo6d2FybmluZzo6VG9vbCBub3QgZm91bmQgaW4gUEFUSDogJGJpbiIKICAgICAgICAgICAgZmkKICAgICAgICAgIGRvbmUKICAgICAgICAgIGNvbW1hbmQgLXYgbHB1bnBhY2sgPi9kZXYvbnVsbCAyPiYxIHx8IHsgZWNobyAiOjplcnJvcjo6bHB1bnBhY2sgbWlzc2luZyDigJQgY2Fubm90IHVucGFjayBzdXBlci5pbWciOyBleGl0IDE7IH0KICAgICAgICAgIGNvbW1hbmQgLXYgbHBtYWtlID4vZGV2L251bGwgMj4mMSB8fCB7IGVjaG8gIjo6ZXJyb3I6OmxwbWFrZSBtaXNzaW5nIOKAlCBjYW5ub3QgcmVwYWNrIHN1cGVyLmltZyI7IGV4aXQgMTsgfQoKICAgICAgLSBuYW1lOiBIZWxwZXIg4oCUIFdyaXRlIGZpcm13YXJlIGRvd25sb2FkZXIgc2NyaXB0CiAgICAgICAgcnVuOiB8CiAgICAgICAgICBjYXQgPDwnU0NSSVBUJyA+ICIke1RPT0xTX0RJUn0vZG93bmxvYWRfZncuc2giCiAgICAgICAgICAjIS91c3IvYmluL2VudiBiYXNoCiAgICAgICAgICBzZXQgLWV1byBwaXBlZmFpbAogICAgICAgICAgTU9ERUw9IiQxIgogICAgICAgICAgQ1NDPSIkMiIKICAgICAgICAgIERFU1RfRElSPSIkMyIKICAgICAgICAgIERJUkVDVF9VUkw9IiR7NDotfSIKICAgICAgICAgIExBQkVMPSIkNSIKCiAgICAgICAgICBta2RpciAtcCAiJERFU1RfRElSIgoKICAgICAgICAgIGlmIFsgLW4gIiRESVJFQ1RfVVJMIiBdOyB0aGVuCiAgICAgICAgICAgIGVjaG8gIj4+PiBbJHtMQUJFTH1dIERvd25sb2FkaW5nIGRpcmVjdGx5IGZyb20gcHJvdmlkZWQgVVJMLi4uIgogICAgICAgICAgICBhcmlhMmMgLXggMTYgLXMgMTYgLWsgMU0gLS1maWxlLWFsbG9jYXRpb249bm9uZSAtLW1heC10cmllcz01IC0tcmV0cnktd2FpdD01IFwKICAgICAgICAgICAgICAtZCAiJERFU1RfRElSIiAtbyAiJHtMQUJFTH0uemlwIiAiJERJUkVDVF9VUkwiCiAgICAgICAgICBlbHNlCiAgICAgICAgICAgIGVjaG8gIj4+PiBbJHtMQUJFTH1dIEF1dG9tYXRpY2FsbHkgcXVlcnlpbmcgU2Ftc3VuZyBGVVMgZm9yICR7TU9ERUx9IChubyBsaW5rIHJlcXVpcmVkKS4uLiIKICAgICAgICAgICAgRldfVkVSPSIiCiAgICAgICAgICAgIFVTRURfQ1NDPSIiCiAgICAgICAgICAgIGZvciB0cnlfY3NjIGluICIkQ1NDIiBJTlMgRVVYIFhJRCBCVFUgT1hNOyBkbwogICAgICAgICAgICAgIFsgLW4gIiR0cnlfY3NjIiBdIHx8IGNvbnRpbnVlCiAgICAgICAgICAgICAgZWNobyAiPj4+IFske0xBQkVMfV0gVHJ5aW5nIENTQzogJHt0cnlfY3NjfS4uLiIKICAgICAgICAgICAgICBjYW5kaWRhdGU9IiQoc2FtbG9hZGVyIC1tICIkTU9ERUwiIC1yICIkdHJ5X2NzYyIgY2hlY2t1cGRhdGUgMj4vZGV2L251bGwgfCB0YWlsIC1uIDEgfCB0ciAtZCAnXHJcbicgfHwgdHJ1ZSkiCiAgICAgICAgICAgICAgaWYgWyAtbiAiJGNhbmRpZGF0ZSIgXSAmJiBlY2hvICIkY2FuZGlkYXRlIiB8IGdyZXAgLXEgJy8nOyB0aGVuCiAgICAgICAgICAgICAgICBGV19WRVI9IiRjYW5kaWRhdGUiCiAgICAgICAgICAgICAgICBVU0VEX0NTQz0iJHRyeV9jc2MiCiAgICAgICAgICAgICAgICBicmVhawogICAgICAgICAgICAgIGZpCiAgICAgICAgICAgIGRvbmUKICAgICAgICAgICAgaWYgWyAteiAiJEZXX1ZFUiIgXTsgdGhlbgogICAgICAgICAgICAgIGVjaG8gIjo6ZXJyb3I6Olske0xBQkVMfV0gU2Ftc3VuZyBGVVMgZGlkIG5vdCByZXR1cm4gZmlybXdhcmUgZm9yICR7TU9ERUx9IGFjcm9zcyBDU0NzICgke0NTQ30sIElOUywgRVVYLCBYSUQsIEJUVSwgT1hNKS4iCiAgICAgICAgICAgICAgZXhpdCAxCiAgICAgICAgICAgIGZpCiAgICAgICAgICAgIGVjaG8gIj4+PiBbJHtMQUJFTH1dIEZvdW5kIG9mZmljaWFsIGZpcm13YXJlICR7RldfVkVSfSAoQ1NDICR7VVNFRF9DU0N9KSIKCiAgICAgICAgICAgIGVjaG8gIj4+PiBbJHtMQUJFTH1dIERvd25sb2FkaW5nIGVuY3J5cHRlZCBvZmZpY2lhbCBTYW1zdW5nIGZpcm13YXJlLi4uIgogICAgICAgICAgICBzYW1sb2FkZXIgLW0gIiRNT0RFTCIgLXIgIiRVU0VEX0NTQyIgZG93bmxvYWQgLXYgIiRGV19WRVIiIC1PICIkREVTVF9ESVIiCgogICAgICAgICAgICBFTkNfRklMRT0iJChmaW5kICIkREVTVF9ESVIiIC1tYXhkZXB0aCAxIC10eXBlIGYgXCggLW5hbWUgJyouZW5jNCcgLW8gLW5hbWUgJyouZW5jMicgXCkgfCBoZWFkIC1uIDEpIgogICAgICAgICAgICBpZiBbIC16ICIkRU5DX0ZJTEUiIF07IHRoZW4KICAgICAgICAgICAgICBlY2hvICI6OmVycm9yOjpbJHtMQUJFTH1dIERvd25sb2FkIGNvbXBsZXRlZCBidXQgbm8gLmVuYzQvLmVuYzIgZmlybXdhcmUgZmlsZSB3YXMgZm91bmQuIgogICAgICAgICAgICAgIGxzIC1saCAiJERFU1RfRElSIgogICAgICAgICAgICAgIGV4aXQgMQogICAgICAgICAgICBmaQoKICAgICAgICAgICAgRU5DX1ZFUj0iNCIKICAgICAgICAgICAgY2FzZSAiJEVOQ19GSUxFIiBpbgogICAgICAgICAgICAgICouZW5jMikgRU5DX1ZFUj0iMiIgOzsKICAgICAgICAgICAgZXNhYwoKICAgICAgICAgICAgZWNobyAiPj4+IFske0xBQkVMfV0gRGVjcnlwdGluZyAkKGJhc2VuYW1lICIkRU5DX0ZJTEUiKSAoViR7RU5DX1ZFUn0pLi4uIgogICAgICAgICAgICBzYW1sb2FkZXIgLW0gIiRNT0RFTCIgLXIgIiRVU0VEX0NTQyIgZGVjcnlwdCAtdiAiJEZXX1ZFUiIgLVYgIiRFTkNfVkVSIiAtaSAiJEVOQ19GSUxFIiAtbyAiJHtERVNUX0RJUn0vJHtMQUJFTH0uemlwIgogICAgICAgICAgICBybSAtZiAiJEVOQ19GSUxFIgogICAgICAgICAgZmkKCiAgICAgICAgICBpZiBbICEgLWYgIiR7REVTVF9ESVJ9LyR7TEFCRUx9LnppcCIgXTsgdGhlbgogICAgICAgICAgICBlY2hvICI6OmVycm9yOjpbJHtMQUJFTH1dIE1pc3NpbmcgJHtMQUJFTH0uemlwIGFmdGVyIGRvd25sb2FkLiIKICAgICAgICAgICAgZXhpdCAxCiAgICAgICAgICBmaQoKICAgICAgICAgIFNJWkVfTUI9JCgoICQoc3RhdCAtYyVzICIke0RFU1RfRElSfS8ke0xBQkVMfS56aXAiKSAvIDEwNDg1NzYgKSkKICAgICAgICAgIGVjaG8gIj4+PiBbJHtMQUJFTH1dIFJlYWwgZmlybXdhcmUgWklQIHNpemU6ICR7U0laRV9NQn0gTUIiCiAgICAgICAgICBpZiBbICIkU0laRV9NQiIgLWx0IDEwMDAgXTsgdGhlbgogICAgICAgICAgICBlY2hvICI6OmVycm9yOjpbJHtMQUJFTH1dIERvd25sb2FkZWQgZmlsZSBpcyBvbmx5ICR7U0laRV9NQn0gTUIgKGV4cGVjdGVkIHJlYWwgU2Ftc3VuZyBmaXJtd2FyZSA+PSAxMDAwIE1CKS4gQWJvcnRpbmchIgogICAgICAgICAgICBleGl0IDEKICAgICAgICAgIGZpCiAgICAgICAgICB1bnppcCAtdHEgIiR7REVTVF9ESVJ9LyR7TEFCRUx9LnppcCIKICAgICAgICAgIFNDUklQVAogICAgICAgICAgY2htb2QgK3ggIiR7VE9PTFNfRElSfS9kb3dubG9hZF9mdy5zaCIKCiAgICAgIC0gbmFtZTogU3RlcCAxIOKAlCBEb3dubG9hZCAmIHVucGFjayBCQVNFIGZpcm13YXJlICgke3sgZW52LkJBU0VfTU9ERUwgfX0pCiAgICAgICAgcnVuOiB8CiAgICAgICAgICAiJHtUT09MU19ESVJ9L2Rvd25sb2FkX2Z3LnNoIiAiJHtCQVNFX01PREVMfSIgIiR7QkFTRV9DU0N9IiAiJHtXT1JLX0RJUn0vYmFzZSIgIiR7QkFTRV9GV19VUkx9IiAiYmFzZV9mdyIKCiAgICAgICAgICBlY2hvICI+Pj4gRXh0cmFjdGluZyBBUCB0YXIubWQ1IGZyb20gQmFzZSBmaXJtd2FyZS4uLiIKICAgICAgICAgIEFQX0VOVFJZPSIkKHVuemlwIC1aMSAiJHtXT1JLX0RJUn0vYmFzZS9iYXNlX2Z3LnppcCIgfCBncmVwIC1FICdeQVBfLipcLnRhcihcLm1kNSk/JCcgfCBoZWFkIC1uIDEgfHwgdHJ1ZSkiCiAgICAgICAgICBpZiBbIC16ICIkQVBfRU5UUlkiIF07IHRoZW4KICAgICAgICAgICAgZWNobyAiOjplcnJvcjo6Tm8gQVBfKi50YXIubWQ1IGZvdW5kIGluc2lkZSBCYXNlIGZpcm13YXJlIHppcCEiCiAgICAgICAgICAgIHVuemlwIC1aMSAiJHtXT1JLX0RJUn0vYmFzZS9iYXNlX2Z3LnppcCIKICAgICAgICAgICAgZXhpdCAxCiAgICAgICAgICBmaQogICAgICAgICAgdW56aXAgLWogIiR7V09SS19ESVJ9L2Jhc2UvYmFzZV9mdy56aXAiICIkQVBfRU5UUlkiIC1kICIke1dPUktfRElSfS9iYXNlIgogICAgICAgICAgcm0gLWYgIiR7V09SS19ESVJ9L2Jhc2UvYmFzZV9mdy56aXAiCgogICAgICAgICAgQVBfRklMRT0iJChmaW5kICIke1dPUktfRElSfS9iYXNlIiAtbWF4ZGVwdGggMSAtdHlwZSBmIC1uYW1lICdBUF8qLnRhcionIHwgaGVhZCAtbiAxKSIKICAgICAgICAgIGVjaG8gIj4+PiBFeHRyYWN0aW5nIEJhc2UgYm9vdC9kdGJvL3ZlbmRvcl9ib290L3ZibWV0YS9zdXBlciBmcm9tICQoYmFzZW5hbWUgIiRBUF9GSUxFIikuLi4iCiAgICAgICAgICB0YXIgLXhmICIkQVBfRklMRSIgLUMgIiR7V09SS19ESVJ9L2Jhc2UiIC0td2lsZGNhcmRzIC0tbm8tYW5jaG9yZWQgXAogICAgICAgICAgICAnc3VwZXIuaW1nKicgJ2Jvb3QuaW1nKicgJ2R0Ym8uaW1nKicgJ3ZlbmRvcl9ib290LmltZyonICd2Ym1ldGEuaW1nKicgfHwgdHJ1ZQogICAgICAgICAgcm0gLWYgIiRBUF9GSUxFIgoKICAgICAgICAgIGZvciBmIGluICIke1dPUktfRElSfS9iYXNlIi8qLmx6NDsgZG8KICAgICAgICAgICAgWyAtZiAiJGYiIF0gfHwgY29udGludWUKICAgICAgICAgICAgZWNobyAiPj4+IERlY29tcHJlc3NpbmcgJChiYXNlbmFtZSAiJGYiKS4uLiIKICAgICAgICAgICAgbHo0IC1kIC1mIC0tcm0gIiRmIiAiJHtmJS5sejR9IgogICAgICAgICAgZG9uZQoKICAgICAgICAgIGlmIFsgISAtZiAiJHtXT1JLX0RJUn0vYmFzZS9zdXBlci5pbWciIF07IHRoZW4KICAgICAgICAgICAgZWNobyAiOjplcnJvcjo6QmFzZSBzdXBlci5pbWcgbm90IGZvdW5kISIKICAgICAgICAgICAgbHMgLWxoICIke1dPUktfRElSfS9iYXNlIgogICAgICAgICAgICBleGl0IDEKICAgICAgICAgIGZpCgogICAgICAgICAgIyBDb252ZXJ0IHNwYXJzZSBzdXBlci5pbWcgdG8gcmF3IGlmIG5lZWRlZAogICAgICAgICAgaWYgZmlsZSAiJHtXT1JLX0RJUn0vYmFzZS9zdXBlci5pbWciIHwgZ3JlcCAtcWkgInNwYXJzZSI7IHRoZW4KICAgICAgICAgICAgZWNobyAiPj4+IENvbnZlcnRpbmcgQmFzZSBzcGFyc2Ugc3VwZXIuaW1nIHRvIHJhdy4uLiIKICAgICAgICAgICAgc2ltZzJpbWcgIiR7V09SS19ESVJ9L2Jhc2Uvc3VwZXIuaW1nIiAiJHtXT1JLX0RJUn0vYmFzZS9zdXBlci5yYXcuaW1nIgogICAgICAgICAgICBybSAtZiAiJHtXT1JLX0RJUn0vYmFzZS9zdXBlci5pbWciCiAgICAgICAgICAgIG12ICIke1dPUktfRElSfS9iYXNlL3N1cGVyLnJhdy5pbWciICIke1dPUktfRElSfS9iYXNlL3N1cGVyLmltZyIKICAgICAgICAgIGZpCgogICAgICAgICAgQkFTRV9TVVBFUl9TSVpFPSIkKHN0YXQgLWMlcyAiJHtXT1JLX0RJUn0vYmFzZS9zdXBlci5pbWciKSIKICAgICAgICAgIGVjaG8gIkJBU0VfU1VQRVJfU0laRT0ke0JBU0VfU1VQRVJfU0laRX0iID4+ICIkR0lUSFVCX0VOViIKICAgICAgICAgIGVjaG8gIj4+PiBCYXNlIHJhdyBzdXBlci5pbWcgc2l6ZTogJCgoQkFTRV9TVVBFUl9TSVpFIC8gMTA0ODU3NikpIE1CIgoKICAgICAgICAgIG1rZGlyIC1wICIke1dPUktfRElSfS9iYXNlL3BhcnRzIgogICAgICAgICAgbHB1bnBhY2sgIiR7V09SS19ESVJ9L2Jhc2Uvc3VwZXIuaW1nIiAiJHtXT1JLX0RJUn0vYmFzZS9wYXJ0cyIKICAgICAgICAgIHJtIC1mICIke1dPUktfRElSfS9iYXNlL3N1cGVyLmltZyIKCiAgICAgICAgICAjIEtlZXAgT05MWSBoYXJkd2FyZS92ZW5kb3IgcGFydGl0aW9ucyBmcm9tIEJhc2UKICAgICAgICAgIGZvciBrZWVwIGluIHZlbmRvci5pbWcgdmVuZG9yX2Rsa20uaW1nIG9kbS5pbWc7IGRvCiAgICAgICAgICAgIGlmIFsgLWYgIiR7V09SS19ESVJ9L2Jhc2UvcGFydHMvJHtrZWVwfSIgXSAmJiBbIC1zICIke1dPUktfRElSfS9iYXNlL3BhcnRzLyR7a2VlcH0iIF07IHRoZW4KICAgICAgICAgICAgICBtdiAiJHtXT1JLX0RJUn0vYmFzZS9wYXJ0cy8ke2tlZXB9IiAiJHtXT1JLX0RJUn0vc3RhZ2UvaW1hZ2VzLyR7a2VlcH0iCiAgICAgICAgICAgIGZpCiAgICAgICAgICBkb25lCiAgICAgICAgICBybSAtcmYgIiR7V09SS19ESVJ9L2Jhc2UvcGFydHMiCgogICAgICAgICAgZm9yIGltZyBpbiBib290LmltZyBkdGJvLmltZyB2ZW5kb3JfYm9vdC5pbWcgdmJtZXRhLmltZzsgZG8KICAgICAgICAgICAgaWYgWyAtZiAiJHtXT1JLX0RJUn0vYmFzZS8ke2ltZ30iIF07IHRoZW4KICAgICAgICAgICAgICBtdiAiJHtXT1JLX0RJUn0vYmFzZS8ke2ltZ30iICIke1dPUktfRElSfS9zdGFnZS8ke2ltZ30iCiAgICAgICAgICAgIGZpCiAgICAgICAgICBkb25lCiAgICAgICAgICBybSAtcmYgIiR7V09SS19ESVJ9L2Jhc2UiCiAgICAgICAgICBlY2hvICI+Pj4gRGlzayBmcmVlIGFmdGVyIEJhc2UgZXh0cmFjdGlvbjoiCiAgICAgICAgICBkZiAtaCAvCiAgICAgICAgICBscyAtbGggIiR7V09SS19ESVJ9L3N0YWdlIiAiJHtXT1JLX0RJUn0vc3RhZ2UvaW1hZ2VzIgoKICAgICAgLSBuYW1lOiBTdGVwIDIg4oCUIERvd25sb2FkICYgdW5wYWNrIFBPUlQgZmlybXdhcmUgKCR7eyBlbnYuUE9SVF9NT0RFTCB9fSkKICAgICAgICBydW46IHwKICAgICAgICAgICIke1RPT0xTX0RJUn0vZG93bmxvYWRfZncuc2giICIke1BPUlRfTU9ERUx9IiAiJHtQT1JUX0NTQ30iICIke1dPUktfRElSfS9wb3J0IiAiJHtQT1JUX0ZXX1VSTH0iICJwb3J0X2Z3IgoKICAgICAgICAgIGVjaG8gIj4+PiBFeHRyYWN0aW5nIEFQIHRhci5tZDUgZnJvbSBQb3J0IGZpcm13YXJlLi4uIgogICAgICAgICAgQVBfRU5UUlk9IiQodW56aXAgLVoxICIke1dPUktfRElSfS9wb3J0L3BvcnRfZncuemlwIiB8IGdyZXAgLUUgJ15BUF8uKlwudGFyKFwubWQ1KT8kJyB8IGhlYWQgLW4gMSB8fCB0cnVlKSIKICAgICAgICAgIGlmIFsgLXogIiRBUF9FTlRSWSIgXTsgdGhlbgogICAgICAgICAgICBlY2hvICI6OmVycm9yOjpObyBBUF8qLnRhci5tZDUgZm91bmQgaW5zaWRlIFBvcnQgZmlybXdhcmUgemlwISIKICAgICAgICAgICAgZXhpdCAxCiAgICAgICAgICBmaQogICAgICAgICAgdW56aXAgLWogIiR7V09SS19ESVJ9L3BvcnQvcG9ydF9mdy56aXAiICIkQVBfRU5UUlkiIC1kICIke1dPUktfRElSfS9wb3J0IgogICAgICAgICAgcm0gLWYgIiR7V09SS19ESVJ9L3BvcnQvcG9ydF9mdy56aXAiCgogICAgICAgICAgQVBfRklMRT0iJChmaW5kICIke1dPUktfRElSfS9wb3J0IiAtbWF4ZGVwdGggMSAtdHlwZSBmIC1uYW1lICdBUF8qLnRhcionIHwgaGVhZCAtbiAxKSIKICAgICAgICAgIGVjaG8gIj4+PiBFeHRyYWN0aW5nIFBvcnQgc3VwZXIuaW1nIGZyb20gJChiYXNlbmFtZSAiJEFQX0ZJTEUiKS4uLiIKICAgICAgICAgIHRhciAteGYgIiRBUF9GSUxFIiAtQyAiJHtXT1JLX0RJUn0vcG9ydCIgLS13aWxkY2FyZHMgLS1uby1hbmNob3JlZCAnc3VwZXIuaW1nKicKICAgICAgICAgIHJtIC1mICIkQVBfRklMRSIKCiAgICAgICAgICBmb3IgZiBpbiAiJHtXT1JLX0RJUn0vcG9ydCIvKi5sejQ7IGRvCiAgICAgICAgICAgIFsgLWYgIiRmIiBdIHx8IGNvbnRpbnVlCiAgICAgICAgICAgIGVjaG8gIj4+PiBEZWNvbXByZXNzaW5nICQoYmFzZW5hbWUgIiRmIikuLi4iCiAgICAgICAgICAgIGx6NCAtZCAtZiAtLXJtICIkZiIgIiR7ZiUubHo0fSIKICAgICAgICAgIGRvbmUKCiAgICAgICAgICBpZiBbICEgLWYgIiR7V09SS19ESVJ9L3BvcnQvc3VwZXIuaW1nIiBdOyB0aGVuCiAgICAgICAgICAgIGVjaG8gIjo6ZXJyb3I6OlBvcnQgc3VwZXIuaW1nIG5vdCBmb3VuZCEiCiAgICAgICAgICAgIGV4aXQgMQogICAgICAgICAgZmkKCiAgICAgICAgICBpZiBmaWxlICIke1dPUktfRElSfS9wb3J0L3N1cGVyLmltZyIgfCBncmVwIC1xaSAic3BhcnNlIjsgdGhlbgogICAgICAgICAgICBlY2hvICI+Pj4gQ29udmVydGluZyBQb3J0IHNwYXJzZSBzdXBlci5pbWcgdG8gcmF3Li4uIgogICAgICAgICAgICBzaW1nMmltZyAiJHtXT1JLX0RJUn0vcG9ydC9zdXBlci5pbWciICIke1dPUktfRElSfS9wb3J0L3N1cGVyLnJhdy5pbWciCiAgICAgICAgICAgIHJtIC1mICIke1dPUktfRElSfS9wb3J0L3N1cGVyLmltZyIKICAgICAgICAgICAgbXYgIiR7V09SS19ESVJ9L3BvcnQvc3VwZXIucmF3LmltZyIgIiR7V09SS19ESVJ9L3BvcnQvc3VwZXIuaW1nIgogICAgICAgICAgZmkKCiAgICAgICAgICBta2RpciAtcCAiJHtXT1JLX0RJUn0vcG9ydC9wYXJ0cyIKICAgICAgICAgIGxwdW5wYWNrICIke1dPUktfRElSfS9wb3J0L3N1cGVyLmltZyIgIiR7V09SS19ESVJ9L3BvcnQvcGFydHMiCiAgICAgICAgICBybSAtZiAiJHtXT1JLX0RJUn0vcG9ydC9zdXBlci5pbWciCgogICAgICAgICAgIyBLZWVwIE9TIHBhcnRpdGlvbnMgZnJvbSBQb3J0IChzeXN0ZW0gLyBzeXN0ZW1fZXh0IC8gcHJvZHVjdCAvIHN5c3RlbV9kbGttKQogICAgICAgICAgZm9yIGtlZXAgaW4gc3lzdGVtLmltZyBzeXN0ZW1fZXh0LmltZyBwcm9kdWN0LmltZyBzeXN0ZW1fZGxrbS5pbWc7IGRvCiAgICAgICAgICAgIGlmIFsgLWYgIiR7V09SS19ESVJ9L3BvcnQvcGFydHMvJHtrZWVwfSIgXSAmJiBbIC1zICIke1dPUktfRElSfS9wb3J0L3BhcnRzLyR7a2VlcH0iIF07IHRoZW4KICAgICAgICAgICAgICBtdiAiJHtXT1JLX0RJUn0vcG9ydC9wYXJ0cy8ke2tlZXB9IiAiJHtXT1JLX0RJUn0vc3RhZ2UvaW1hZ2VzLyR7a2VlcH0iCiAgICAgICAgICAgIGZpCiAgICAgICAgICBkb25lCiAgICAgICAgICBybSAtcmYgIiR7V09SS19ESVJ9L3BvcnQiCgogICAgICAgICAgZWNobyAiPj4+IENvbWJpbmVkIHBvcnRlZCBwYXJ0aXRpb24gaW1hZ2VzOiIKICAgICAgICAgIGxzIC1saCAiJHtXT1JLX0RJUn0vc3RhZ2UvaW1hZ2VzIgogICAgICAgICAgZGYgLWggLwoKICAgICAgLSBuYW1lOiBTdGVwIDMg4oCUIFJlcGFjayB1bmlmaWVkIGR5bmFtaWMgc3VwZXIuaW1nIHdpdGggbHBtYWtlCiAgICAgICAgcnVuOiB8CiAgICAgICAgICBJTUdfRElSPSIke1dPUktfRElSfS9zdGFnZS9pbWFnZXMiCiAgICAgICAgICBUT1RBTF9QQVJUU19CWVRFUz0wCiAgICAgICAgICBMUE1BS0VfQVJHUz0oKQoKICAgICAgICAgIGZvciBuYW1lIGluIHN5c3RlbSBzeXN0ZW1fZXh0IHByb2R1Y3Qgc3lzdGVtX2Rsa20gdmVuZG9yIHZlbmRvcl9kbGttIG9kbTsgZG8KICAgICAgICAgICAgaW1nPSIke0lNR19ESVJ9LyR7bmFtZX0uaW1nIgogICAgICAgICAgICBpZiBbIC1mICIkaW1nIiBdICYmIFsgLXMgIiRpbWciIF07IHRoZW4KICAgICAgICAgICAgICBzej0kKHN0YXQgLWMlcyAiJGltZyIpCiAgICAgICAgICAgICAgZWNobyAiPj4+IEluY2x1ZGluZyBwYXJ0aXRpb24gJHtuYW1lfTogJCgoc3ogLyAxMDQ4NTc2KSkgTUIgKCR7c3p9IGJ5dGVzKSIKICAgICAgICAgICAgICBUT1RBTF9QQVJUU19CWVRFUz0kKChUT1RBTF9QQVJUU19CWVRFUyArIHN6KSkKICAgICAgICAgICAgICBMUE1BS0VfQVJHUys9KC0tcGFydGl0aW9uICIke25hbWV9OnJlYWRvbmx5OiR7c3p9OnF0aV9keW5hbWljX3BhcnRpdGlvbnMiKQogICAgICAgICAgICAgIExQTUFLRV9BUkdTKz0oLS1pbWFnZSAiJHtuYW1lfT0ke2ltZ30iKQogICAgICAgICAgICBmaQogICAgICAgICAgZG9uZQoKICAgICAgICAgIGlmIFsgIiRUT1RBTF9QQVJUU19CWVRFUyIgLWx0IDIwMDAwMDAwMDAgXTsgdGhlbgogICAgICAgICAgICBlY2hvICI6OmVycm9yOjpDb21iaW5lZCBwYXJ0aXRpb24gaW1hZ2VzIGFyZSBvbmx5ICQoKFRPVEFMX1BBUlRTX0JZVEVTIC8gMTA0ODU3NikpIE1CIOKAlCBleHBlY3RlZCByZWFsIFNhbXN1bmcgUk9NICg+PSAyMDAwIE1CKS4iCiAgICAgICAgICAgIGV4aXQgMQogICAgICAgICAgZmkKCiAgICAgICAgICAjIFJvdW5kIGRldmljZSBzaXplIHVwIHRvIEJhc2Ugc3VwZXIgc2l6ZSBvciB0b3RhbCArIDY0TUIgb3ZlcmhlYWQgYWxpZ25lZCB0byA0TUIKICAgICAgICAgIE1JTl9TVVBFUj0kKChUT1RBTF9QQVJUU19CWVRFUyArIDY3MTA4ODY0KSkKICAgICAgICAgIE1JTl9TVVBFUj0kKCggKChNSU5fU1VQRVIgKyA0MTk0MzAzKSAvIDQxOTQzMDQpICogNDE5NDMwNCApKQogICAgICAgICAgREVWSUNFX1NJWkU9IiR7QkFTRV9TVVBFUl9TSVpFOi0wfSIKICAgICAgICAgIGlmIFsgIiRERVZJQ0VfU0laRSIgLWx0ICIkTUlOX1NVUEVSIiBdOyB0aGVuCiAgICAgICAgICAgIGVjaG8gIj4+PiBQb3J0IE9TIGV4Y2VlZHMgQmFzZSBzdXBlciBzaXplOyBleHBhbmRpbmcgdmlydHVhbCBzdXBlciBtZXRhZGF0YSB0byAkKChNSU5fU1VQRVIgLyAxMDQ4NTc2KSkgTUIgKG5vdGU6IHZlcmlmeSBkZXZpY2Ugc3VwZXIgcGFydGl0aW9uIGJlZm9yZSBmbGFzaGluZykuIgogICAgICAgICAgICBERVZJQ0VfU0laRT0iJE1JTl9TVVBFUiIKICAgICAgICAgIGZpCiAgICAgICAgICBHUk9VUF9NQVg9JCgoREVWSUNFX1NJWkUgLSA0MTk0MzA0KSkKCiAgICAgICAgICBlY2hvICI+Pj4gQnVpbGRpbmcgc3BhcnNlIHN1cGVyLmltZyAoZGV2aWNlLXNpemU9JHtERVZJQ0VfU0laRX0sIGdyb3VwLW1heD0ke0dST1VQX01BWH0pLi4uIgogICAgICAgICAgbHBtYWtlIFwKICAgICAgICAgICAgLS1tZXRhZGF0YS1zaXplIDY1NTM2IFwKICAgICAgICAgICAgLS1zdXBlci1uYW1lIHN1cGVyIFwKICAgICAgICAgICAgLS1tZXRhZGF0YS1zbG90cyAyIFwKICAgICAgICAgICAgLS1kZXZpY2UgInN1cGVyOiR7REVWSUNFX1NJWkV9IiBcCiAgICAgICAgICAgIC0tZ3JvdXAgInF0aV9keW5hbWljX3BhcnRpdGlvbnM6JHtHUk9VUF9NQVh9IiBcCiAgICAgICAgICAgICIke0xQTUFLRV9BUkdTW0BdfSIgXAogICAgICAgICAgICAtLXNwYXJzZSBcCiAgICAgICAgICAgIC0tb3V0cHV0ICIke1dPUktfRElSfS9zdGFnZS9zdXBlci5pbWciCgogICAgICAgICAgIyBGcmVlIHJhdyBwYXJ0aXRpb24gaW1hZ2VzIGltbWVkaWF0ZWx5IHRvIHJlY2xhaW0gZGlzayBiZWZvcmUgemlwcGluZwogICAgICAgICAgcm0gLXJmICIke0lNR19ESVJ9IgogICAgICAgICAgU1VQRVJfTUI9JCgoICQoc3RhdCAtYyVzICIke1dPUktfRElSfS9zdGFnZS9zdXBlci5pbWciKSAvIDEwNDg1NzYgKSkKICAgICAgICAgIGVjaG8gIj4+PiBSZXBhY2tlZCBzcGFyc2Ugc3VwZXIuaW1nIHNpemU6ICR7U1VQRVJfTUJ9IE1CIgogICAgICAgICAgaWYgWyAiJFNVUEVSX01CIiAtbHQgMjAwMCBdOyB0aGVuCiAgICAgICAgICAgIGVjaG8gIjo6ZXJyb3I6OlJlcGFja2VkIHN1cGVyLmltZyBpcyBvbmx5ICR7U1VQRVJfTUJ9IE1CISBTb21ldGhpbmcgZmFpbGVkIGR1cmluZyBscG1ha2UuIgogICAgICAgICAgICBleGl0IDEKICAgICAgICAgIGZpCiAgICAgICAgICBkZiAtaCAvCgogICAgICAtIG5hbWU6IFN0ZXAgNCDigJQgUGFja2FnZSA14oCTNyBHQiBST00gaW50byAxLjggR0IgR2l0SHViIFJlbGVhc2Ugdm9sdW1lcwogICAgICAgIHJ1bjogfAogICAgICAgICAgU0FGRV9CQVNFPSIkKGVjaG8gIiR7QkFTRV9NT0RFTH0iIHwgdHIgLWNkICdBLVphLXowLTkuXy0nKSIKICAgICAgICAgIFNBRkVfUE9SVD0iJChlY2hvICIke1BPUlRfTU9ERUx9IiB8IHRyIC1jZCAnQS1aYS16MC05Ll8tJykiCiAgICAgICAgICBTQUZFX1ZFUj0iJChlY2hvICIke09ORVVJX1ZFUlNJT059IiB8IHRyICcgJyAnXycgfCB0ciAtY2QgJ0EtWmEtejAtOS5fLScpIgogICAgICAgICAgQkFTRV9OQU1FPSJPbmVVSV8ke1NBRkVfQkFTRX1fZnJvbV8ke1NBRkVfUE9SVH1fJHtTQUZFX1ZFUn1fciR7eyBnaXRodWIucnVuX251bWJlciB9fSIKICAgICAgICAgIFRBR19OQU1FPSJwb3J0LSR7U0FGRV9CQVNFfS1yJHt7IGdpdGh1Yi5ydW5fbnVtYmVyIH19LWEke3sgZ2l0aHViLnJ1bl9hdHRlbXB0IH19IgoKICAgICAgICAgIGVjaG8gIkJBU0VfTkFNRT0ke0JBU0VfTkFNRX0iID4+ICIkR0lUSFVCX0VOViIKICAgICAgICAgIGVjaG8gIlRBR19OQU1FPSR7VEFHX05BTUV9IiA+PiAiJEdJVEhVQl9FTlYiCgogICAgICAgICAgY2F0IDw8RU9GID4gIiR7V09SS19ESVJ9L3N0YWdlL1BPUlRfTk9URVMudHh0IgogICAgICAgICAgT25lVUkgUG9ydGVyIOKAlCBSZWFsIEZpcm13YXJlIFBvcnQgUGFja2FnZQogICAgICAgICAgPT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0KICAgICAgICAgIEJhc2UgSGFyZHdhcmUgOiAke0JBU0VfTU9ERUx9ICgke0JBU0VfQ09ERU5BTUV9LCBDU0MgJHtCQVNFX0NTQ30pCiAgICAgICAgICBQb3J0IE9TICAgICAgIDogJHtQT1JUX01PREVMfSAoJHtPTkVVSV9WRVJTSU9OfSwgQ1NDICR7UE9SVF9DU0N9KQogICAgICAgICAgQnVpbGQgUnVuICAgICA6ICMke3sgZ2l0aHViLnJ1bl9udW1iZXIgfX0KCiAgICAgICAgICBDb250ZW50czoKICAgICAgICAgIC0gc3VwZXIuaW1nICAgICAgICAoUmVwYWNrZWQgc3BhcnNlIHN1cGVyOiBCYXNlIHZlbmRvci92ZW5kb3JfZGxrbS9vZG0gKyBQb3J0IHN5c3RlbS9zeXN0ZW1fZXh0L3Byb2R1Y3QpCiAgICAgICAgICAtIGJvb3QuaW1nICAgICAgICAgKEJhc2Uga2VybmVsIGltYWdlLCBpZiBwcmVzZW50IGluIEFQKQogICAgICAgICAgLSBkdGJvLmltZyAgICAgICAgIChCYXNlIERUQk8gaW1hZ2UsIGlmIHByZXNlbnQgaW4gQVApCiAgICAgICAgICAtIHZlbmRvcl9ib290LmltZyAgKEJhc2UgdmVuZG9yX2Jvb3QgaW1hZ2UsIGlmIHByZXNlbnQgaW4gQVApCiAgICAgICAgICAtIHZibWV0YS5pbWcgICAgICAgKEJhc2UgdmJtZXRhIGltYWdlLCBpZiBwcmVzZW50IGluIEFQKQoKICAgICAgICAgIEhvdyB0byBFeHRyYWN0IG9uIEFuZHJvaWQgKE5vIFBDKToKICAgICAgICAgIDEuIERvd25sb2FkIEFMTCAuemlwLjAwMSwgLnppcC4wMDIsIC4uLiBwYXJ0cyBpbnRvIHRoZSBTQU1FIGZvbGRlci4KICAgICAgICAgIDIuIE9wZW4gWkFyY2hpdmVyLCB0YXAgJHtCQVNFX05BTUV9LnppcC4wMDEgLT4gRXh0cmFjdCBIZXJlLgogICAgICAgICAgMy4gQWx3YXlzIHRha2UgYSBmdWxsIGJhY2t1cCBiZWZvcmUgZmxhc2hpbmchIERldmljZS1zcGVjaWZpYyBTRUxpbnV4L1JJTC9jYW1lcmEKICAgICAgICAgICAgIHBhdGNoZXMgbWF5IGJlIHJlcXVpcmVkIGRlcGVuZGluZyBvbiB0aGUgZXhhY3QgQmFzZS9Qb3J0IHBhaXIuCiAgICAgICAgICBFT0YKCiAgICAgICAgICBlY2hvICI+Pj4gQ3JlYXRpbmcgcmVhbCBST00gYXJjaGl2ZSBzcGxpdCBpbnRvIDEuOCBHQiBwYXJ0cyAoR2l0SHViIFJlbGVhc2VzIDIgR0IgcGVyLWFzc2V0IGxpbWl0KS4uLiIKICAgICAgICAgIGNkICIke1dPUktfRElSfS9zdGFnZSIKICAgICAgICAgIEFSQ0hJVkVfRklMRVM9KHN1cGVyLmltZyBQT1JUX05PVEVTLnR4dCkKICAgICAgICAgIGZvciBvcHQgaW4gYm9vdC5pbWcgZHRiby5pbWcgdmVuZG9yX2Jvb3QuaW1nIHZibWV0YS5pbWc7IGRvCiAgICAgICAgICAgIGlmIFsgLWYgIiRvcHQiIF07IHRoZW4KICAgICAgICAgICAgICBBUkNISVZFX0ZJTEVTKz0oIiRvcHQiKQogICAgICAgICAgICBmaQogICAgICAgICAgZG9uZQogICAgICAgICAgN3ogYSAtdHppcCAtbXgxIC12MTgwMG0gIiR7T1VUX0RJUn0vJHtCQVNFX05BTUV9LnppcCIgIiR7QVJDSElWRV9GSUxFU1tAXX0iIDI+JjEgfCB0YWlsIC1uIDMwCgogICAgICAgICAgY2QgIiR7T1VUX0RJUn0iCiAgICAgICAgICBybSAtcmYgIiR7V09SS19ESVJ9L3N0YWdlIgoKICAgICAgICAgICMgSEFSRCBTSVpFIEdBVEUg4oCUIE5FVkVSIHB1Ymxpc2ggYSB0aW55L2Jyb2tlbiB6aXAKICAgICAgICAgIFRPVEFMX0JZVEVTPSQoZHUgLXNiICIke09VVF9ESVJ9IiB8IGF3ayAne3ByaW50ICQxfScpCiAgICAgICAgICBUT1RBTF9NQj0kKChUT1RBTF9CWVRFUyAvIDEwNDg1NzYpKQogICAgICAgICAgZWNobyAiPj4+IFRPVEFMIFJFQUwgT1VUUFVUIFJPTSBTSVpFOiAke1RPVEFMX01CfSBNQiAoJCgoVE9UQUxfTUIgLyAxMDI0KSkuJCgoIChUT1RBTF9NQiAlIDEwMjQpICogMTAgLyAxMDI0ICkpIEdCKSIKICAgICAgICAgIGxzIC1saCAiJHtPVVRfRElSfSIKCiAgICAgICAgICBpZiBbICIkVE9UQUxfTUIiIC1sdCAxMDI0IF07IHRoZW4KICAgICAgICAgICAgZWNobyAiOjplcnJvcjo6T3V0cHV0IFJPTSBhcmNoaXZlIGlzIG9ubHkgJHtUT1RBTF9NQn0gTUIgKDwgMSBHQikuIFJlZnVzaW5nIHRvIHB1Ymxpc2ggYSBicm9rZW4gZmlsZSEiCiAgICAgICAgICAgIGV4aXQgMQogICAgICAgICAgZmkKCiAgICAgICAgICBzaGEyNTZzdW0gIiR7T1VUX0RJUn0iLyogPiAvdG1wL1NIQTI1NlNVTVMudHh0CiAgICAgICAgICBtdiAvdG1wL1NIQTI1NlNVTVMudHh0ICIke09VVF9ESVJ9L1NIQTI1NlNVTVMudHh0IgogICAgICAgICAgZWNobyAiVE9UQUxfTUI9JHtUT1RBTF9NQn0iID4+ICIkR0lUSFVCX0VOViIKCiAgICAgIC0gbmFtZTogU3RlcCA1IOKAlCBQdWJsaXNoIGZ1bGwgbXVsdGktR0IgUk9NIHBhcnRzIHRvIEdpdEh1YiBSZWxlYXNlcwogICAgICAgIHVzZXM6IHNvZnRwcm9wcy9hY3Rpb24tZ2gtcmVsZWFzZUB2MgogICAgICAgIHdpdGg6CiAgICAgICAgICB0YWdfbmFtZTogJHt7IGVudi5UQUdfTkFNRSB9fQogICAgICAgICAgbmFtZTogIiR7eyBlbnYuT05FVUlfVkVSU0lPTiB9fSBSRUFMIFBvcnQg4oCUICR7eyBlbnYuQkFTRV9NT0RFTCB9fSAoJHt7IGVudi5UT1RBTF9NQiB9fSBNQikiCiAgICAgICAgICBib2R5OiB8CiAgICAgICAgICAgIFJlYWwgU2Ftc3VuZyBPbmUgVUkgZmlybXdhcmUgcG9ydCBidWlsdCBmcm9tIG9mZmljaWFsIEZVUyAvIHN1cHBsaWVkIGZpcm13YXJlIGFyY2hpdmVzLgogICAgICAgICAgICAtICoqVGFyZ2V0IEJhc2UgKEhhcmR3YXJlL1ZlbmRvcik6KiogYCR7eyBlbnYuQkFTRV9NT0RFTCB9fWAgKGAke3sgZW52LkJBU0VfQ09ERU5BTUUgfX1gLCBDU0MgYCR7eyBlbnYuQkFTRV9DU0MgfX1gKQogICAgICAgICAgICAtICoqU291cmNlIFBvcnQgKE9TKToqKiBgJHt7IGVudi5QT1JUX01PREVMIH19YCAoQ1NDIGAke3sgZW52LlBPUlRfQ1NDIH19YCkKICAgICAgICAgICAgLSAqKlRvdGFsIE91dHB1dCBTaXplOioqICoqJHt7IGVudi5UT1RBTF9NQiB9fSBNQioqIChzcGxpdCBpbnRvIDEuOCBHQiBwYXJ0cyBkdWUgdG8gR2l0SHViIFJlbGVhc2VzJyAyIEdCIHBlci1maWxlIGxpbWl0KQogICAgICAgICAgICAtICoqSG93IHRvIGV4dHJhY3Qgb24gcGhvbmU6KiogRG93bmxvYWQgQUxMIGAuemlwLjAwMWAsIGAuemlwLjAwMmAsIC4uLiBmaWxlcyB0byBvbmUgZm9sZGVyIGFuZCBleHRyYWN0IGAuemlwLjAwMWAgd2l0aCAqKlpBcmNoaXZlcioqLgogICAgICAgICAgICAtICoqQ2hlY2tzdW1zOioqIEluY2x1ZGVkIGluIGBTSEEyNTZTVU1TLnR4dGAuCiAgICAgICAgICAgIC0gKipXYXJuaW5nOioqIEFsd2F5cyBiYWNrIHVwIHlvdXIgZGV2aWNlIGZpcnN0OyBoYXJkd2FyZS9TRUxpbnV4L2NhbWVyYSBmaXhlcyBtYXkgc3RpbGwgYmUgcmVxdWlyZWQgdG8gYm9vdCBzcGVjaWZpYyBtb2RlbCBwYWlycy4KICAgICAgICAgIGZpbGVzOiAvdG1wL29uZXVpX291dC8qCiAgICAgICAgICBwcmVyZWxlYXNlOiB0cnVlCiAgICAgICAgZW52OgogICAgICAgICAgR0lUSFVCX1RPS0VOOiAke3sgc2VjcmV0cy5HSVRIVUJfVE9LRU4gfX0K";
       const $ = (id) => document.getElementById(id);
       const state = JSON.parse(localStorage.getItem(KEY) || "{}");
       if (!state.repo) state.repo = DEFAULT_REPO;
@@ -249,6 +258,7 @@
           document.querySelectorAll(".preset").forEach((b) => b.classList.remove("active"));
           btn.classList.add("active");
           $("portModel").value = btn.dataset.model;
+          $("portCsc").value = btn.dataset.csc;
           $("oneUiVersion").value = btn.dataset.ver;
         });
       });
@@ -259,17 +269,17 @@
 
       $("signInBtn").addEventListener("click", async () => {
         const tok = $("tokenInput").value.trim();
-        if (!tok) return banner("error", "Token Missing", "Open the pre-filled GitHub link, generate a token, and paste it here.");
-        $("signInBtn").disabled = true; $("signInBtn").textContent = "Signing in…";
+        if (!tok) return banner("error", "Token Missing", "Open the GitHub token link, generate a token, and paste it here.");
+        $("signInBtn").disabled = true;
         try {
           const res = await fetch("https://api.github.com/user", { headers: headers(tok) });
           const user = await res.json();
           if (!res.ok) return banner("error", "Login Failed", user.message || "Invalid GitHub token.");
           state.token = tok; state.login = user.login; state.name = user.name || user.login; state.avatar = user.avatar_url || "";
-          save(); syncUi(); banner("success", "Signed in as @" + user.login, "Tap Auto-Setup & Start Free Port to begin.");
+          save(); syncUi(); banner("success", "Signed in as @" + user.login, "Tap Auto-Setup & Start Real Port to launch a real 5–7 GB firmware port.");
           checkStatus(true);
         } catch (e) { banner("error", "Network Error", e.message || "Could not reach GitHub."); }
-        finally { $("signInBtn").disabled = false; $("signInBtn").textContent = "Sign In with GitHub"; }
+        finally { $("signInBtn").disabled = false; }
       });
 
       $("signOutBtn").addEventListener("click", () => {
@@ -277,43 +287,12 @@
         localStorage.removeItem(KEY);
         delete state.token; delete state.login;
         $("tokenInput").value = ""; syncUi();
-        banner("info", "Signed Out", "Your GitHub token was cleared from this browser.");
+        banner("info", "Signed Out", "Token cleared from browser.");
       });
-
-      const WORKFLOW_YAML = `name: One UI Cloud ROM Port
-on:
-  workflow_dispatch:
-    inputs:
-      base_model: { description: "Target Model", required: true, default: "SM-E236B", type: string }
-      base_codename: { description: "Codename", required: false, default: "m23xq", type: string }
-      port_model: { description: "Source Model", required: true, default: "SM-S948B", type: string }
-      oneui_version: { description: "One UI Version", required: true, default: "One UI 9.5 (Android 17)", type: string }
-permissions: { contents: write, actions: read }
-jobs:
-  port-rom:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Free disk & install tools
-        run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc || true
-          sudo apt-get update -y && sudo apt-get install -y erofs-utils lz4 aria2 zip jq || true
-      - name: Package build manifest
-        run: |
-          mkdir -p /tmp/out
-          echo "Target=\${{ inputs.base_model }} (\${{ inputs.base_codename }}) Source=\${{ inputs.port_model }} Ver=\${{ inputs.oneui_version }}" > /tmp/out/port_info.txt
-          zip -j /tmp/out/OneUI_Port_Run\${{ github.run_number }}.zip /tmp/out/port_info.txt
-      - uses: actions/upload-artifact@v4
-        with: { name: oneui-port-run-\${{ github.run_number }}, path: /tmp/out/* }
-      - uses: softprops/action-gh-release@v2
-        continue-on-error: true
-        with: { tag_name: port-r\${{ github.run_number }}-a\${{ github.run_attempt }}, files: /tmp/out/*, prerelease: true }
-        env: { GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }} }
-`;
 
       function setStep(activeIdx) {
         $("progressSteps").classList.remove("hidden");
-        const labels = ["Verify GitHub account", "Create free public cloud repo", "Upload build.yml workflow automatically", "Start Ubuntu runner build"];
+        const labels = ["Verify GitHub account", "Create/verify free public cloud repo", "Upload full real build.yml workflow", "Start real Ubuntu firmware build"];
         for (let i = 1; i <= 4; i++) {
           const el = $("st" + i);
           if (i < activeIdx) { el.className = "step done"; el.textContent = "✓ " + labels[i - 1]; }
@@ -331,22 +310,22 @@ jobs:
         try {
           setStep(1);
           const uRes = await fetch("https://api.github.com/user", { headers: h });
-          if (!uRes.ok) throw new Error("Token expired or invalid. Sign in again.");
+          if (!uRes.ok) throw new Error("Token expired or invalid.");
 
           setStep(2);
           let branch = "main";
           const rCheck = await fetch(`https://api.github.com/repos/${owner}/${repo}`, { headers: h });
-          if (rCheck.ok) { branch = (await rCheck.json()).default_branch || "main"; }
+          if (rCheck.ok) branch = (await rCheck.json()).default_branch || "main";
           else if (rCheck.status === 404) {
             const cRes = await fetch("https://api.github.com/user/repos", {
               method: "POST", headers: h,
-              body: JSON.stringify({ name: repo, private: false, auto_init: true, description: "OneUI Porter Cloud Engine" })
+              body: JSON.stringify({ name: repo, private: false, auto_init: true, description: "OneUI Porter Real Cloud ROM Engine" })
             });
             const cData = await cRes.json();
-            if (!cRes.ok) throw new Error(cData.message || "Could not create repo. Ensure 'repo' scope is enabled.");
+            if (!cRes.ok) throw new Error(cData.message || "Could not create repo.");
             branch = cData.default_branch || "main";
             await new Promise((r) => setTimeout(r, 2500));
-          } else { throw new Error("Repo check failed: HTTP " + rCheck.status); }
+          } else throw new Error("Repo check failed: HTTP " + rCheck.status);
 
           setStep(3);
           const wfPath = ".github/workflows/build.yml";
@@ -356,14 +335,14 @@ jobs:
           const putWf = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${wfPath}`, {
             method: "PUT", headers: h,
             body: JSON.stringify({
-              message: "ci: auto-install OneUI Porter workflow",
-              content: btoa(unescape(encodeURIComponent(WORKFLOW_YAML))),
+              message: "ci: install real Samsung firmware porting workflow",
+              content: WORKFLOW_B64,
               branch, sha
             })
           });
           if (!putWf.ok) {
             const e = await putWf.json().catch(() => ({}));
-            throw new Error(e.message || "Ensure 'workflow' scope is checked on your GitHub token.");
+            throw new Error(e.message || "Ensure 'workflow' scope is checked on your token.");
           }
 
           setStep(4);
@@ -375,22 +354,26 @@ jobs:
                 ref: branch,
                 inputs: {
                   base_model: $("baseModel").value.trim() || "SM-E236B",
+                  base_csc: $("baseCsc").value.trim() || "INS",
                   base_codename: $("baseCodename").value.trim() || "m23xq",
-                  port_model: $("portModel").value.trim() || "SM-S948B",
-                  oneui_version: $("oneUiVersion").value.trim() || "One UI 9.5 (Android 17)"
+                  port_model: $("portModel").value.trim() || "SM-S928B",
+                  port_csc: $("portCsc").value.trim() || "INS",
+                  oneui_version: $("oneUiVersion").value.trim() || "One UI 7.0 (Android 15)",
+                  base_fw_url: $("baseFwUrl").value.trim(),
+                  port_fw_url: $("portFwUrl").value.trim()
                 }
               })
             });
             if (dRes.status === 204 || dRes.ok) { dispatched = true; break; }
             await new Promise((r) => setTimeout(r, 2500 * attempt));
           }
-          if (!dispatched) throw new Error("GitHub is still indexing build.yml. Tap Auto-Setup & Start Free Port once more.");
+          if (!dispatched) throw new Error("GitHub is still indexing build.yml. Tap Auto-Setup & Start Real Port once more.");
 
           setStep(5);
-          banner("success", "Free Cloud Build Started!", `Running on ${owner}/${repo}. Checking live status…`);
+          banner("success", "Real Firmware Port Started!", `Downloading official firmware and repacking on ${owner}/${repo}. Expect ~25–55 min; parts appear in Releases.`);
           setTimeout(() => checkStatus(true), 3500);
         } catch (err) {
-          banner("error", "Auto-Setup Paused", err.message || "Unexpected error.");
+          banner("error", "Auto-Setup Error", err.message || "Unexpected error.");
         } finally { $("autoPortBtn").disabled = false; }
       });
 
@@ -409,10 +392,10 @@ jobs:
           $("statusPill").className = "status-pill " + cls;
           $("statusPill").textContent = key.replace("_", " ");
           $("runNum").textContent = "#" + run.run_number;
-          $("runTitle").textContent = run.display_title || run.name || "One UI Port Build";
+          $("runTitle").textContent = run.display_title || run.name || "Real One UI Port Build";
           $("runLink").href = run.html_url; $("runLink").dataset.custom = "1";
           const active = run.status === "queued" || run.status === "in_progress";
-          if (active && !pollTimer) pollTimer = setInterval(() => checkStatus(true), 20000);
+          if (active && !pollTimer) pollTimer = setInterval(() => checkStatus(true), 25000);
           else if (!active && pollTimer) { clearInterval(pollTimer); pollTimer = null; }
         } catch (_) {}
       }
