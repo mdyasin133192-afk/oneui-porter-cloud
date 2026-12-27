@@ -1,4 +1,4 @@
-name: One UI Cloud ROM Port
+name: One UI Real Cloud ROM Port
 
 on:
   workflow_dispatch:
@@ -8,20 +8,40 @@ on:
         required: true
         default: "SM-E236B"
         type: string
+      base_csc:
+        description: "Base Device CSC Region (e.g., INS, EUX, XID)"
+        required: false
+        default: "INS"
+        type: string
       base_codename:
         description: "Target Device Codename (e.g., m23xq)"
         required: false
         default: "m23xq"
         type: string
       port_model:
-        description: "Port / Source Device Model (e.g., SM-S948B)"
+        description: "Port / Source Device Model (e.g., SM-S948B, SM-S938B, SM-S928B)"
         required: true
         default: "SM-S948B"
         type: string
+      port_csc:
+        description: "Port Device CSC Region (auto-tries INS, EUX, XID, BTU, OXM)"
+        required: false
+        default: "INS"
+        type: string
       oneui_version:
-        description: "Source One UI / Android Version"
-        required: true
+        description: "Target Label / One UI Version"
+        required: false
         default: "One UI 9.5 (Android 17)"
+        type: string
+      base_fw_url:
+        description: "Optional direct download URL for Base firmware ZIP"
+        required: false
+        default: ""
+        type: string
+      port_fw_url:
+        description: "Optional direct download URL for Port firmware ZIP"
+        required: false
+        default: ""
         type: string
 
 permissions:
@@ -29,154 +49,419 @@ permissions:
   actions: read
 
 concurrency:
-  group: oneui-port-${{ github.event.inputs.base_model }}
+  group: oneui-real-port-${{ github.event.inputs.base_model }}
   cancel-in-progress: false
 
 jobs:
   port-rom:
     name: Port ${{ github.event.inputs.port_model }} -> ${{ github.event.inputs.base_model }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 300
 
     env:
       BASE_MODEL: ${{ github.event.inputs.base_model }}
-      BASE_CODENAME: ${{ github.event.inputs.base_codename }}
+      BASE_CSC: ${{ github.event.inputs.base_csc || 'INS' }}
+      BASE_CODENAME: ${{ github.event.inputs.base_codename || 'm23xq' }}
       PORT_MODEL: ${{ github.event.inputs.port_model }}
-      ONEUI_VERSION: ${{ github.event.inputs.oneui_version }}
+      PORT_CSC: ${{ github.event.inputs.port_csc || 'INS' }}
+      ONEUI_VERSION: ${{ github.event.inputs.oneui_version || 'One UI' }}
+      BASE_FW_URL: ${{ github.event.inputs.base_fw_url || '' }}
+      PORT_FW_URL: ${{ github.event.inputs.port_fw_url || '' }}
       WORK_DIR: /tmp/oneui_work
+      TOOLS_DIR: /tmp/oneui_tools
       OUT_DIR: /tmp/oneui_out
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Print build configuration
-        run: |
-          echo "=========================================="
-          echo "  One UI Cloud ROM Porter (Free Runner)"
-          echo "=========================================="
-          echo "Target Base Model : ${BASE_MODEL} (${BASE_CODENAME:-m23xq})"
-          echo "Source Port Model : ${PORT_MODEL}"
-          echo "One UI Version    : ${ONEUI_VERSION}"
-          echo "Runner Disk Before:"
-          df -h /
+      - name: Maximize free runner disk space (jlumbroso)
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          docker-images: true
+          swap-storage: true
 
-      - name: Free up Ubuntu runner disk space
+      - name: Extra disk cleanup & print available space
         run: |
-          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/.ghcup /usr/share/swift || true
-          sudo docker image prune --all --force || true
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/share/swift || true
           sudo apt-get clean || true
-          echo "Runner Disk After Cleanup:"
+          mkdir -p "${WORK_DIR}/base" "${WORK_DIR}/port" "${WORK_DIR}/stage/images" "${TOOLS_DIR}" "${OUT_DIR}"
+          echo "Available disk space:"
           df -h /
+          AVAIL_GB=$(df -BG / | awk 'NR==2{gsub("G","",$4); print $4}')
+          echo "Free GB on /: ${AVAIL_GB} GB"
+          if [ "${AVAIL_GB:-0}" -lt 25 ]; then
+            echo "::error::Insufficient disk space (${AVAIL_GB} GB free). Real Samsung firmware porting needs at least 25 GB free."
+            exit 1
+          fi
 
-      - name: Install ROM porting dependencies
+      - name: Install real ROM porting & extraction tools
         run: |
           sudo apt-get update -y
           sudo apt-get install -y --no-install-recommends \
-            erofs-utils \
-            lz4 \
             aria2 \
-            android-sdk-libsparse-utils \
-            p7zip-full \
-            zip \
-            unzip \
-            jq \
             curl \
-            python3 \
-            git \
-            attr \
-            cpio \
+            unzip \
+            zip \
+            p7zip-full \
+            lz4 \
             zstd \
+            jq \
+            python3 \
+            python3-pip \
+            python3-venv \
+            git \
+            erofs-utils \
+            android-sdk-libsparse-utils \
             e2fsprogs \
             rsync \
-            bc || true
-          mkdir -p "${WORK_DIR}/base" "${WORK_DIR}/port" "${WORK_DIR}/out" "${OUT_DIR}"
+            attr \
+            cpio \
+            bc \
+            file
 
-      - name: Step 1 - Prepare Base Firmware (Placeholder)
-        run: |
-          BASE_CODENAME_SAFE="${BASE_CODENAME:-m23xq}"
-          echo ">>> [READY] Base firmware hook for ${BASE_MODEL} (${BASE_CODENAME_SAFE})"
-          cat <<EOF > "${WORK_DIR}/base/base_info.txt"
-          base_model=${BASE_MODEL}
-          base_codename=${BASE_CODENAME_SAFE}
-          timestamp=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-          EOF
+          echo ">>> Installing samloader (official Samsung FUS downloader)..."
+          python3 -m pip install --break-system-packages --upgrade \
+            pycryptodomex requests tqdm \
+            "git+https://github.com/samloader/samloader.git" \
+            || python3 -m pip install --break-system-packages --upgrade \
+               "git+https://github.com/MatrixEditor/samloader3.git"
 
-      - name: Step 2 - Prepare Port/Source Firmware (Placeholder)
-        run: |
-          echo ">>> [READY] Source firmware hook for ${PORT_MODEL} (${ONEUI_VERSION})"
-          cat <<EOF > "${WORK_DIR}/port/port_info.txt"
-          port_model=${PORT_MODEL}
-          oneui_version=${ONEUI_VERSION}
-          timestamp=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-          EOF
+          echo ">>> Fetching prebuilt Linux x86_64 lpunpack / lpmake / simg2img..."
+          git clone --depth 1 https://github.com/Rprop/aosp15_partition_tools.git "${TOOLS_DIR}/aosp_tools"
+          sudo find "${TOOLS_DIR}/aosp_tools" -type f \( -name "lpunpack" -o -name "lpmake" -o -name "simg2img" -o -name "lpdump" \) -exec install -m 0755 {} /usr/local/bin/ \;
 
-      - name: Step 3 - Verify EROFS & LZ4 Extraction Tools
-        run: |
-          echo ">>> Verifying installed ROM porting tools:"
-          command -v lz4 >/dev/null && lz4 --version | head -n 1 || echo "lz4 not present"
-          command -v mkfs.erofs >/dev/null && mkfs.erofs --version 2>&1 | head -n 1 || echo "erofs-utils not present"
-          command -v aria2c >/dev/null && aria2c --version | head -n 1 || echo "aria2c not present"
+          for bin in lpunpack lpmake simg2img lz4 aria2c 7z; do
+            if command -v "$bin" >/dev/null 2>&1; then
+              echo "OK: $(command -v "$bin")"
+            else
+              echo "::warning::Tool not found in PATH: $bin"
+            fi
+          done
+          command -v lpunpack >/dev/null 2>&1 || { echo "::error::lpunpack missing — cannot unpack super.img"; exit 1; }
+          command -v lpmake >/dev/null 2>&1 || { echo "::error::lpmake missing — cannot repack super.img"; exit 1; }
 
-      - name: Step 4 - Build Port Manifest & Package ZIP
+      - name: Helper — Write firmware downloader script
         run: |
-          BASE_CODENAME_SAFE="${BASE_CODENAME:-m23xq}"
-          SAFE_VER=$(echo "${ONEUI_VERSION}" | tr -cd 'A-Za-z0-9._-' | tr ' ' '_')
-          SAFE_BASE=$(echo "${BASE_MODEL}" | tr -cd 'A-Za-z0-9._-')
-          SAFE_PORT=$(echo "${PORT_MODEL}" | tr -cd 'A-Za-z0-9._-')
-          ZIP_NAME="OneUI_${SAFE_BASE}_from_${SAFE_PORT}_${SAFE_VER}_run${{ github.run_number }}.zip"
+          cat <<'SCRIPT' > "${TOOLS_DIR}/download_fw.sh"
+          #!/usr/bin/env bash
+          set -euo pipefail
+          MODEL="$1"
+          CSC="$2"
+          DEST_DIR="$3"
+          DIRECT_URL="${4:-}"
+          LABEL="$5"
+
+          mkdir -p "$DEST_DIR"
+
+          if [ -n "$DIRECT_URL" ]; then
+            echo ">>> [${LABEL}] Downloading directly from provided URL..."
+            aria2c -x 16 -s 16 -k 1M --file-allocation=none --max-tries=5 --retry-wait=5 \
+              -d "$DEST_DIR" -o "${LABEL}.zip" "$DIRECT_URL"
+          else
+            echo ">>> [${LABEL}] Automatically querying Samsung FUS for ${MODEL} (no link required)..."
+            FW_VER=""
+            USED_CSC=""
+            for try_csc in "$CSC" INS EUX XID BTU OXM; do
+              [ -n "$try_csc" ] || continue
+              echo ">>> [${LABEL}] Trying CSC: ${try_csc}..."
+              candidate="$(samloader -m "$MODEL" -r "$try_csc" checkupdate 2>/dev/null | tail -n 1 | tr -d '\r\n' || true)"
+              if [ -n "$candidate" ] && echo "$candidate" | grep -q '/'; then
+                FW_VER="$candidate"
+                USED_CSC="$try_csc"
+                break
+              fi
+            done
+            if [ -z "$FW_VER" ]; then
+              echo "::error::[${LABEL}] Samsung FUS did not return firmware for ${MODEL} across CSCs (${CSC}, INS, EUX, XID, BTU, OXM)."
+              exit 1
+            fi
+            echo ">>> [${LABEL}] Found official firmware ${FW_VER} (CSC ${USED_CSC})"
+
+            echo ">>> [${LABEL}] Downloading encrypted official Samsung firmware..."
+            samloader -m "$MODEL" -r "$USED_CSC" download -v "$FW_VER" -O "$DEST_DIR"
+
+            ENC_FILE="$(find "$DEST_DIR" -maxdepth 1 -type f \( -name '*.enc4' -o -name '*.enc2' \) | head -n 1)"
+            if [ -z "$ENC_FILE" ]; then
+              echo "::error::[${LABEL}] Download completed but no .enc4/.enc2 firmware file was found."
+              ls -lh "$DEST_DIR"
+              exit 1
+            fi
+
+            ENC_VER="4"
+            case "$ENC_FILE" in
+              *.enc2) ENC_VER="2" ;;
+            esac
+
+            echo ">>> [${LABEL}] Decrypting $(basename "$ENC_FILE") (V${ENC_VER})..."
+            samloader -m "$MODEL" -r "$USED_CSC" decrypt -v "$FW_VER" -V "$ENC_VER" -i "$ENC_FILE" -o "${DEST_DIR}/${LABEL}.zip"
+            rm -f "$ENC_FILE"
+          fi
+
+          if [ ! -f "${DEST_DIR}/${LABEL}.zip" ]; then
+            echo "::error::[${LABEL}] Missing ${LABEL}.zip after download."
+            exit 1
+          fi
+
+          SIZE_MB=$(( $(stat -c%s "${DEST_DIR}/${LABEL}.zip") / 1048576 ))
+          echo ">>> [${LABEL}] Real firmware ZIP size: ${SIZE_MB} MB"
+          if [ "$SIZE_MB" -lt 1000 ]; then
+            echo "::error::[${LABEL}] Downloaded file is only ${SIZE_MB} MB (expected real Samsung firmware >= 1000 MB). Aborting!"
+            exit 1
+          fi
+          unzip -tq "${DEST_DIR}/${LABEL}.zip"
+          SCRIPT
+          chmod +x "${TOOLS_DIR}/download_fw.sh"
+
+      - name: Step 1 — Download & unpack BASE firmware (${{ env.BASE_MODEL }})
+        run: |
+          "${TOOLS_DIR}/download_fw.sh" "${BASE_MODEL}" "${BASE_CSC}" "${WORK_DIR}/base" "${BASE_FW_URL}" "base_fw"
+
+          echo ">>> Extracting AP tar.md5 from Base firmware..."
+          AP_ENTRY="$(unzip -Z1 "${WORK_DIR}/base/base_fw.zip" | grep -E '^AP_.*\.tar(\.md5)?$' | head -n 1 || true)"
+          if [ -z "$AP_ENTRY" ]; then
+            echo "::error::No AP_*.tar.md5 found inside Base firmware zip!"
+            unzip -Z1 "${WORK_DIR}/base/base_fw.zip"
+            exit 1
+          fi
+          unzip -j "${WORK_DIR}/base/base_fw.zip" "$AP_ENTRY" -d "${WORK_DIR}/base"
+          rm -f "${WORK_DIR}/base/base_fw.zip"
+
+          AP_FILE="$(find "${WORK_DIR}/base" -maxdepth 1 -type f -name 'AP_*.tar*' | head -n 1)"
+          echo ">>> Extracting Base boot/dtbo/vendor_boot/vbmeta/super from $(basename "$AP_FILE")..."
+          tar -xf "$AP_FILE" -C "${WORK_DIR}/base" --wildcards --no-anchored \
+            'super.img*' 'boot.img*' 'dtbo.img*' 'vendor_boot.img*' 'vbmeta.img*' || true
+          rm -f "$AP_FILE"
+
+          for f in "${WORK_DIR}/base"/*.lz4; do
+            [ -f "$f" ] || continue
+            echo ">>> Decompressing $(basename "$f")..."
+            lz4 -d -f --rm "$f" "${f%.lz4}"
+          done
+
+          if [ ! -f "${WORK_DIR}/base/super.img" ]; then
+            echo "::error::Base super.img not found!"
+            ls -lh "${WORK_DIR}/base"
+            exit 1
+          fi
+
+          # Convert sparse super.img to raw if needed
+          if file "${WORK_DIR}/base/super.img" | grep -qi "sparse"; then
+            echo ">>> Converting Base sparse super.img to raw..."
+            simg2img "${WORK_DIR}/base/super.img" "${WORK_DIR}/base/super.raw.img"
+            rm -f "${WORK_DIR}/base/super.img"
+            mv "${WORK_DIR}/base/super.raw.img" "${WORK_DIR}/base/super.img"
+          fi
+
+          BASE_SUPER_SIZE="$(stat -c%s "${WORK_DIR}/base/super.img")"
+          echo "BASE_SUPER_SIZE=${BASE_SUPER_SIZE}" >> "$GITHUB_ENV"
+          echo ">>> Base raw super.img size: $((BASE_SUPER_SIZE / 1048576)) MB"
+
+          mkdir -p "${WORK_DIR}/base/parts"
+          lpunpack "${WORK_DIR}/base/super.img" "${WORK_DIR}/base/parts"
+          rm -f "${WORK_DIR}/base/super.img"
+
+          # Keep ONLY hardware/vendor partitions from Base
+          for keep in vendor.img vendor_dlkm.img odm.img; do
+            if [ -f "${WORK_DIR}/base/parts/${keep}" ] && [ -s "${WORK_DIR}/base/parts/${keep}" ]; then
+              mv "${WORK_DIR}/base/parts/${keep}" "${WORK_DIR}/stage/images/${keep}"
+            fi
+          done
+          rm -rf "${WORK_DIR}/base/parts"
+
+          for img in boot.img dtbo.img vendor_boot.img vbmeta.img; do
+            if [ -f "${WORK_DIR}/base/${img}" ]; then
+              mv "${WORK_DIR}/base/${img}" "${WORK_DIR}/stage/${img}"
+            fi
+          done
+          rm -rf "${WORK_DIR}/base"
+          echo ">>> Disk free after Base extraction:"
+          df -h /
+          ls -lh "${WORK_DIR}/stage" "${WORK_DIR}/stage/images"
+
+      - name: Step 2 — Download & unpack PORT firmware (${{ env.PORT_MODEL }})
+        run: |
+          "${TOOLS_DIR}/download_fw.sh" "${PORT_MODEL}" "${PORT_CSC}" "${WORK_DIR}/port" "${PORT_FW_URL}" "port_fw"
+
+          echo ">>> Extracting AP tar.md5 from Port firmware..."
+          AP_ENTRY="$(unzip -Z1 "${WORK_DIR}/port/port_fw.zip" | grep -E '^AP_.*\.tar(\.md5)?$' | head -n 1 || true)"
+          if [ -z "$AP_ENTRY" ]; then
+            echo "::error::No AP_*.tar.md5 found inside Port firmware zip!"
+            exit 1
+          fi
+          unzip -j "${WORK_DIR}/port/port_fw.zip" "$AP_ENTRY" -d "${WORK_DIR}/port"
+          rm -f "${WORK_DIR}/port/port_fw.zip"
+
+          AP_FILE="$(find "${WORK_DIR}/port" -maxdepth 1 -type f -name 'AP_*.tar*' | head -n 1)"
+          echo ">>> Extracting Port super.img from $(basename "$AP_FILE")..."
+          tar -xf "$AP_FILE" -C "${WORK_DIR}/port" --wildcards --no-anchored 'super.img*'
+          rm -f "$AP_FILE"
+
+          for f in "${WORK_DIR}/port"/*.lz4; do
+            [ -f "$f" ] || continue
+            echo ">>> Decompressing $(basename "$f")..."
+            lz4 -d -f --rm "$f" "${f%.lz4}"
+          done
+
+          if [ ! -f "${WORK_DIR}/port/super.img" ]; then
+            echo "::error::Port super.img not found!"
+            exit 1
+          fi
+
+          if file "${WORK_DIR}/port/super.img" | grep -qi "sparse"; then
+            echo ">>> Converting Port sparse super.img to raw..."
+            simg2img "${WORK_DIR}/port/super.img" "${WORK_DIR}/port/super.raw.img"
+            rm -f "${WORK_DIR}/port/super.img"
+            mv "${WORK_DIR}/port/super.raw.img" "${WORK_DIR}/port/super.img"
+          fi
+
+          mkdir -p "${WORK_DIR}/port/parts"
+          lpunpack "${WORK_DIR}/port/super.img" "${WORK_DIR}/port/parts"
+          rm -f "${WORK_DIR}/port/super.img"
+
+          # Keep OS partitions from Port (system / system_ext / product / system_dlkm)
+          for keep in system.img system_ext.img product.img system_dlkm.img; do
+            if [ -f "${WORK_DIR}/port/parts/${keep}" ] && [ -s "${WORK_DIR}/port/parts/${keep}" ]; then
+              mv "${WORK_DIR}/port/parts/${keep}" "${WORK_DIR}/stage/images/${keep}"
+            fi
+          done
+          rm -rf "${WORK_DIR}/port"
+
+          echo ">>> Combined ported partition images:"
+          ls -lh "${WORK_DIR}/stage/images"
+          df -h /
+
+      - name: Step 3 — Repack unified dynamic super.img with lpmake
+        run: |
+          IMG_DIR="${WORK_DIR}/stage/images"
+          TOTAL_PARTS_BYTES=0
+          LPMAKE_ARGS=()
+
+          for name in system system_ext product system_dlkm vendor vendor_dlkm odm; do
+            img="${IMG_DIR}/${name}.img"
+            if [ -f "$img" ] && [ -s "$img" ]; then
+              sz=$(stat -c%s "$img")
+              echo ">>> Including partition ${name}: $((sz / 1048576)) MB (${sz} bytes)"
+              TOTAL_PARTS_BYTES=$((TOTAL_PARTS_BYTES + sz))
+              LPMAKE_ARGS+=(--partition "${name}:readonly:${sz}:qti_dynamic_partitions")
+              LPMAKE_ARGS+=(--image "${name}=${img}")
+            fi
+          done
+
+          if [ "$TOTAL_PARTS_BYTES" -lt 2000000000 ]; then
+            echo "::error::Combined partition images are only $((TOTAL_PARTS_BYTES / 1048576)) MB — expected real Samsung ROM (>= 2000 MB)."
+            exit 1
+          fi
+
+          # Round device size up to Base super size or total + 64MB overhead aligned to 4MB
+          MIN_SUPER=$((TOTAL_PARTS_BYTES + 67108864))
+          MIN_SUPER=$(( ((MIN_SUPER + 4194303) / 4194304) * 4194304 ))
+          DEVICE_SIZE="${BASE_SUPER_SIZE:-0}"
+          if [ "$DEVICE_SIZE" -lt "$MIN_SUPER" ]; then
+            echo ">>> Port OS exceeds Base super size; expanding virtual super metadata to $((MIN_SUPER / 1048576)) MB (note: verify device super partition before flashing)."
+            DEVICE_SIZE="$MIN_SUPER"
+          fi
+          GROUP_MAX=$((DEVICE_SIZE - 4194304))
+
+          echo ">>> Building sparse super.img (device-size=${DEVICE_SIZE}, group-max=${GROUP_MAX})..."
+          lpmake \
+            --metadata-size 65536 \
+            --super-name super \
+            --metadata-slots 2 \
+            --device "super:${DEVICE_SIZE}" \
+            --group "qti_dynamic_partitions:${GROUP_MAX}" \
+            "${LPMAKE_ARGS[@]}" \
+            --sparse \
+            --output "${WORK_DIR}/stage/super.img"
+
+          # Free raw partition images immediately to reclaim disk before zipping
+          rm -rf "${IMG_DIR}"
+          SUPER_MB=$(( $(stat -c%s "${WORK_DIR}/stage/super.img") / 1048576 ))
+          echo ">>> Repacked sparse super.img size: ${SUPER_MB} MB"
+          if [ "$SUPER_MB" -lt 2000 ]; then
+            echo "::error::Repacked super.img is only ${SUPER_MB} MB! Something failed during lpmake."
+            exit 1
+          fi
+          df -h /
+
+      - name: Step 4 — Package 5–7 GB ROM into 1.8 GB GitHub Release volumes
+        run: |
+          SAFE_BASE="$(echo "${BASE_MODEL}" | tr -cd 'A-Za-z0-9._-')"
+          SAFE_PORT="$(echo "${PORT_MODEL}" | tr -cd 'A-Za-z0-9._-')"
+          SAFE_VER="$(echo "${ONEUI_VERSION}" | tr ' ' '_' | tr -cd 'A-Za-z0-9._-')"
+          BASE_NAME="OneUI_${SAFE_BASE}_from_${SAFE_PORT}_${SAFE_VER}_r${{ github.run_number }}"
           TAG_NAME="port-${SAFE_BASE}-r${{ github.run_number }}-a${{ github.run_attempt }}"
 
-          echo "ZIP_NAME=${ZIP_NAME}" >> "$GITHUB_ENV"
+          echo "BASE_NAME=${BASE_NAME}" >> "$GITHUB_ENV"
           echo "TAG_NAME=${TAG_NAME}" >> "$GITHUB_ENV"
 
-          cat <<EOF > "${WORK_DIR}/out/port_manifest.json"
-          {
-            "target_model": "${BASE_MODEL}",
-            "target_codename": "${BASE_CODENAME_SAFE}",
-            "source_model": "${PORT_MODEL}",
-            "oneui_version": "${ONEUI_VERSION}",
-            "workflow_run_id": "${{ github.run_id }}",
-            "run_number": "${{ github.run_number }}",
-            "status": "pipeline_verified_placeholder"
-          }
+          cat <<EOF > "${WORK_DIR}/stage/PORT_NOTES.txt"
+          OneUI Porter — Real Firmware Port Package
+          =========================================
+          Base Hardware : ${BASE_MODEL} (${BASE_CODENAME}, CSC ${BASE_CSC})
+          Port OS       : ${PORT_MODEL} (${ONEUI_VERSION}, CSC ${PORT_CSC})
+          Build Run     : #${{ github.run_number }}
+
+          Contents:
+          - super.img        (Repacked sparse super: Base vendor/vendor_dlkm/odm + Port system/system_ext/product)
+          - boot.img         (Base kernel image, if present in AP)
+          - dtbo.img         (Base DTBO image, if present in AP)
+          - vendor_boot.img  (Base vendor_boot image, if present in AP)
+          - vbmeta.img       (Base vbmeta image, if present in AP)
+
+          How to Extract on Android (No PC):
+          1. Download ALL .zip.001, .zip.002, ... parts into the SAME folder.
+          2. Open ZArchiver, tap ${BASE_NAME}.zip.001 -> Extract Here.
+          3. Always take a full backup before flashing! Device-specific SELinux/RIL/camera
+             patches may be required depending on the exact Base/Port pair.
           EOF
 
-          cat <<EOF > "${WORK_DIR}/out/README.txt"
-          OneUI Porter Cloud Build Package
-          --------------------------------
-          Target Base : ${BASE_MODEL} (${BASE_CODENAME_SAFE})
-          Source Port : ${PORT_MODEL}
-          One UI Ver  : ${ONEUI_VERSION}
-          Runner      : GitHub Actions Ubuntu (Free Tier)
+          echo ">>> Creating real ROM archive split into 1.8 GB parts (GitHub Releases 2 GB per-asset limit)..."
+          cd "${WORK_DIR}/stage"
+          ARCHIVE_FILES=(super.img PORT_NOTES.txt)
+          for opt in boot.img dtbo.img vendor_boot.img vbmeta.img; do
+            if [ -f "$opt" ]; then
+              ARCHIVE_FILES+=("$opt")
+            fi
+          done
+          7z a -tzip -mx1 -v1800m "${OUT_DIR}/${BASE_NAME}.zip" "${ARCHIVE_FILES[@]}" 2>&1 | tail -n 30
 
-          This package verifies your automated cloud porting pipeline completed cleanly.
-          Replace the placeholder hooks in .github/workflows/build.yml when adding real firmware URLs.
-          EOF
+          cd "${OUT_DIR}"
+          rm -rf "${WORK_DIR}/stage"
 
-          cd "${WORK_DIR}"
-          zip -r "${OUT_DIR}/${ZIP_NAME}" base/base_info.txt port/port_info.txt out/port_manifest.json out/README.txt
-          sha256sum "${OUT_DIR}/${ZIP_NAME}" > "${OUT_DIR}/${ZIP_NAME}.sha256"
+          # HARD SIZE GATE — NEVER publish a tiny/broken zip
+          TOTAL_BYTES=$(du -sb "${OUT_DIR}" | awk '{print $1}')
+          TOTAL_MB=$((TOTAL_BYTES / 1048576))
+          echo ">>> TOTAL REAL OUTPUT ROM SIZE: ${TOTAL_MB} MB ($((TOTAL_MB / 1024)).$(( (TOTAL_MB % 1024) * 10 / 1024 )) GB)"
           ls -lh "${OUT_DIR}"
 
-      - name: Upload Build Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ env.ZIP_NAME }}
-          path: /tmp/oneui_out/*
-          retention-days: 14
+          if [ "$TOTAL_MB" -lt 1024 ]; then
+            echo "::error::Output ROM archive is only ${TOTAL_MB} MB (< 1 GB). Refusing to publish a broken file!"
+            exit 1
+          fi
 
-      - name: Publish to GitHub Releases
+          sha256sum "${OUT_DIR}"/* > /tmp/SHA256SUMS.txt
+          mv /tmp/SHA256SUMS.txt "${OUT_DIR}/SHA256SUMS.txt"
+          echo "TOTAL_MB=${TOTAL_MB}" >> "$GITHUB_ENV"
+
+      - name: Step 5 — Publish full multi-GB ROM parts to GitHub Releases
         uses: softprops/action-gh-release@v2
-        continue-on-error: true
         with:
           tag_name: ${{ env.TAG_NAME }}
-          name: "${{ env.ONEUI_VERSION }} Port — ${{ env.BASE_MODEL }} (#${{ github.run_number }})"
+          name: "${{ env.ONEUI_VERSION }} REAL Port — ${{ env.BASE_MODEL }} (${{ env.TOTAL_MB }} MB)"
           body: |
-            Automated free cloud ROM port pipeline completed with zero errors.
-            - **Target Base:** `${{ env.BASE_MODEL }}` (`${{ env.BASE_CODENAME }}`)
-            - **Source Port:** `${{ env.PORT_MODEL }}`
-            - **One UI Version:** `${{ env.ONEUI_VERSION }}`
+            Real Samsung One UI firmware port built from official FUS / supplied firmware archives.
+            - **Target Base (Hardware/Vendor):** `${{ env.BASE_MODEL }}` (`${{ env.BASE_CODENAME }}`, CSC `${{ env.BASE_CSC }}`)
+            - **Source Port (OS):** `${{ env.PORT_MODEL }}` (CSC `${{ env.PORT_CSC }}`)
+            - **Total Output Size:** **${{ env.TOTAL_MB }} MB** (split into 1.8 GB parts due to GitHub Releases' 2 GB per-file limit)
+            - **How to extract on phone:** Download ALL `.zip.001`, `.zip.002`, ... files to one folder and extract `.zip.001` with **ZArchiver**.
+            - **Checksums:** Included in `SHA256SUMS.txt`.
+            - **Warning:** Always back up your device first; hardware/SELinux/camera fixes may still be required to boot specific model pairs.
           files: /tmp/oneui_out/*
           prerelease: true
         env:
